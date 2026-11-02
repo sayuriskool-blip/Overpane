@@ -40,9 +40,12 @@ public static class ChatGlassBranding
 
               const word = __WORD__;
               const replacement = __REPLACEMENT__;
-              // Content written by the user or the AI, and anything the user edits, is never changed.
-              const content = '[data-message-author-role], article, [contenteditable], textarea, input, a[href*="/c/"], pre, code, script, style, noscript';
-              const contentForAttributes = '[data-message-author-role], article, [contenteditable]';
+              // Content written by the user or the AI, and anything the user edits, is never changed. Conversation
+              // turns are marked data-turn-key / data-*-search-unit-key on the current site (data-message-author-role
+              // and article on older versions).
+              const turns = '[data-message-author-role], article, [data-turn-key], [data-chatgpt-search-unit-key], [data-content-search-unit-key], [data-code-block]';
+              const content = turns + ', [contenteditable], textarea, input, a[href*="/c/"], pre, code, script, style, noscript';
+              const contentForAttributes = turns + ', [contenteditable]';
               const attributes = ['placeholder', 'aria-label', 'title'];
               const observed = [...attributes, 'data-placeholder'];
 
@@ -61,6 +64,10 @@ public static class ChatGlassBranding
                 if (value && value.includes(word) && !node.parentElement?.closest(content)) {
                   node.nodeValue = value.split(word).join(replacement);
                   revealWordmarkText(node.parentElement);
+                  // CGG-020: the "… can make mistakes" disclaimer under the composer gets a marker the glass style hides.
+                  if (/can make mistakes/i.test(value)) {
+                    (node.parentElement.closest('[data-markdown-copy=exclude]') ?? node.parentElement).setAttribute('data-overpane-disclaimer', '');
+                  }
                 }
               };
               const fixAttributes = element => {

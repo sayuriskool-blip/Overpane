@@ -39,6 +39,95 @@ public static class GlassStyleSheet
     private static readonly string HaloColorTight = $"rgb(from currentColor {HaloChannel} {HaloChannel} {HaloChannel} / 1)";
     private static readonly string HaloColorWide = $"rgb(from currentColor {HaloChannel} {HaloChannel} {HaloChannel} / 0.75)";
 
+    /// <summary>
+    /// The user's chosen look while glass is on (CGG-019…CGG-022). Selectors use ARIA labels and data attributes
+    /// observed on the signed-in site in November 2026 (KNOWLEDGE.md); hiding is purely visual, so keyboard use
+    /// (Enter sends) and drag-and-drop or paste attachments keep working.
+    /// </summary>
+    internal const string RRStudioLook =
+        """
+        /* CGG-019: one typewriter font for all page text, code included (math keeps its own fonts). */
+        body, body *:not(svg, svg *, .katex, .katex *) {
+          font-family: "Lucida Console", "Lucida Sans Typewriter", monospace !important;
+        }
+
+        /* CGG-020: controls the user removed: header actions, message action bars except copy, the code-block
+           wrap toggle, the composer's attach, dictation, voice and send buttons, the disclaimer, and web citations. */
+        button:is([aria-label="New chat"], [aria-label="Chat actions"], [aria-label="Share"]),
+        main button:is([aria-label="Copy message"], [aria-label="Share prompt"], [aria-label="Edit message"],
+          [aria-label="Read aloud"], [aria-label="Regenerate response"], [aria-label="More actions"],
+          [aria-label="Enable word wrap"], [aria-label="Disable word wrap"]),
+        form:has([contenteditable=true], textarea) button:is([aria-label="Add files and more"], [aria-label="Dictate"],
+          [aria-label="Start Voice"], [aria-label*="Send"], [data-testid="send-button"]),
+        #composer-submit-button,
+        [data-overpane-disclaimer],
+        nav[aria-label="Breadcrumb"],
+        :is(button, [role=button], a):has([data-d-component="favicon"]),
+        [data-d-component="favicon"] {
+          display: none !important;
+        }
+        [data-code-block] { border-color: transparent !important; }
+
+        /* CGG-021: the composer has no surface, border, outline or shadow, no placeholder, and no color. */
+        form:has([contenteditable=true], textarea),
+        form:has([contenteditable=true], textarea) * {
+          background: transparent !important;
+          box-shadow: none !important;
+          border-color: transparent !important;
+          outline: none !important;
+        }
+        form:has([contenteditable=true], textarea) :is(button, svg, img) { filter: grayscale(1) !important; }
+        [contenteditable=true] [data-placeholder]::before,
+        form textarea::placeholder { color: transparent !important; }
+
+        /* CGG-024: copy buttons of a reply and of its code blocks appear only while that reply is hovered. */
+        [data-turn-key] button:is([aria-label="Copy"], [aria-label="Copy code"]) {
+          opacity: 0 !important;
+          transition: opacity 0.15s ease !important;
+        }
+        [data-turn-key]:hover button:is([aria-label="Copy"], [aria-label="Copy code"]),
+        [data-turn-key] button:is([aria-label="Copy"], [aria-label="Copy code"]):focus-visible { opacity: 1 !important; }
+
+        /* CGG-026: nothing in a reply is bold (bold text, headings, table headers). */
+        [data-turn-key] * { font-weight: normal !important; }
+
+        /* CGG-025: no scrollbars or scroll arrows; the wheel, keyboard and touch still scroll. */
+        * { scrollbar-width: none !important; }
+        ::-webkit-scrollbar { display: none !important; }
+
+        /* CGG-022: a "_" prompt marker where typing starts, on the first line's baseline. */
+        [data-rich-text-layout]:has(> [contenteditable=true][role=textbox]) {
+          display: flex !important;
+          align-items: first baseline !important;
+        }
+        [data-rich-text-layout]:has(> [contenteditable=true][role=textbox])::before {
+          content: "_";
+          flex: none;
+          margin-inline-end: 1ch;
+          color: CanvasText;
+          opacity: 0.75;
+          pointer-events: none;
+        }
+        [data-rich-text-layout] > [contenteditable=true][role=textbox] {
+          flex: 1 1 auto !important;
+          min-width: 0 !important;
+        }
+
+        /* CGG-022: in the one-line composer, the effort/model button sits left of the marker. Only grid placement
+           changes; the DOM is untouched. The multi-line composer keeps the site's own layout. */
+        [data-composer-footer-responsive][data-composer-layout=single-line] {
+          grid-template-columns: max-content minmax(0, 1fr) !important;
+          grid-template-areas: none !important;
+        }
+        [data-composer-footer-responsive][data-composer-layout=single-line] > :is([data-composer-trailing-controls],
+          [data-composer-leading-controls], [data-composer-expansion-control]) { grid-column: 1 !important; grid-row: 1 !important; }
+        [data-composer-footer-responsive][data-composer-layout=single-line] > [data-composer-layout] {
+          grid-column: 2 !important;
+          grid-row: 1 !important;
+        }
+
+        """;
+
     /// <summary>Returns the complete stylesheet for <paramref name="options"/>.</summary>
     public static string Build(GlassStyleOptions options)
     {
@@ -65,6 +154,8 @@ public static class GlassStyleSheet
                 .Append(", 0 0 4px ").Append(HaloColorWide).AppendLine(" !important;");
             css.AppendLine("}");
         }
+
+        css.Append(RRStudioLook);
 
         if (!string.IsNullOrWhiteSpace(options.UserCss))
         {

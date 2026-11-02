@@ -13,6 +13,14 @@
 > - Follow-ups: …
 > ```
 
+## 2026-11-02 — RRStudio look: bare composer, fewer controls, Lucida Console
+**Agent:** Claude Code (Opus 5.5) · **Branch:** `special/chatgpt-glass`
+
+- **Done:** CGG-019…026, from the user's marked-up screenshot and follow-up requests. Lucida Console everywhere; removed controls, citations and the disclaimer; a bare grayscale composer with a "_" marker and the effort button to its left; copy buttons shown only on reply hover; no scrollbars; no bold in replies; light corner marks drawn by the window.
+- **Fix:** the CGG-017 rename script excluded conversation turns by `data-message-author-role`/`article`, which the site no longer uses, so it would have renamed "ChatGPT" inside replies. It now also excludes `[data-turn-key]`, the search-unit keys and code blocks.
+- **Method:** the signed-in DOM was mapped through a local CDP port (WebView2 `--remote-debugging-port`, 127.0.0.1 only) and the CSS was tried live before it was built in. Every round reinstalled the copy and verified it with screenshots.
+- **Verified:** 331 tests, Release with zero warnings. Not verified: a message with web citations, and the multi-line composer layout.
+
 ## 2026-11-02 — ChatGPT Glass rebranded as RRStudio
 **Agent:** Claude Code (Opus 5.5) · **Branch:** `special/chatgpt-glass`
 

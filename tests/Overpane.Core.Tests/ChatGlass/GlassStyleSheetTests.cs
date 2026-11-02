@@ -89,4 +89,73 @@ public sealed class GlassStyleSheetTests
         Assert.Equal(css.Count(c => c == '{'), css.Count(c => c == '}'));
         Assert.Equal(css.Count(c => c == '('), css.Count(c => c == ')'));
     }
+
+    [Fact]
+    public void Glass_uses_lucida_console_everywhere_including_code_CGG_019()
+    {
+        var css = GlassStyleSheet.Build(new GlassStyleOptions(TextHalo: false));
+
+        Assert.Contains("font-family: \"Lucida Console\"", css, StringComparison.Ordinal);
+        Assert.Contains("body, body *:not(svg, svg *, .katex, .katex *)", css, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("[aria-label=\"New chat\"]")]
+    [InlineData("[aria-label=\"Share\"]")]
+    [InlineData("[aria-label=\"Regenerate response\"]")]
+    [InlineData("[aria-label=\"Edit message\"]")]
+    [InlineData("[aria-label=\"Add files and more\"]")]
+    [InlineData("[aria-label=\"Start Voice\"]")]
+    [InlineData("[aria-label*=\"Send\"]")]
+    [InlineData("[data-overpane-disclaimer]")]
+    [InlineData("[data-d-component=\"favicon\"]")]
+    [InlineData("nav[aria-label=\"Breadcrumb\"]")]
+    [InlineData("::-webkit-scrollbar { display: none !important; }")]
+    public void Removed_controls_are_hidden_CGG_020(string selector) =>
+        Assert.Contains(selector, GlassStyleSheet.RRStudioLook, StringComparison.Ordinal);
+
+    [Fact]
+    public void Kept_controls_are_not_hidden_CGG_020()
+    {
+        // The user kept the copy buttons (shown on hover), the model picker and the sidebar toggle.
+        var hiddenBlock = GlassStyleSheet.RRStudioLook[..GlassStyleSheet.RRStudioLook.IndexOf("display: none", StringComparison.Ordinal)];
+        Assert.DoesNotContain("\"Copy\"", hiddenBlock, StringComparison.Ordinal);
+        Assert.DoesNotContain("Copy code", hiddenBlock, StringComparison.Ordinal);
+        Assert.DoesNotContain("reasoning", hiddenBlock, StringComparison.Ordinal);
+        Assert.DoesNotContain("Select", hiddenBlock, StringComparison.Ordinal);
+        Assert.DoesNotContain("sidebar", hiddenBlock, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Composer_is_bare_with_a_prompt_marker_and_no_placeholder_CGG_021_022()
+    {
+        var look = GlassStyleSheet.RRStudioLook;
+
+        Assert.Contains("content: \"_\";", look, StringComparison.Ordinal);
+        Assert.Contains("[data-composer-trailing-controls]", look, StringComparison.Ordinal);
+        Assert.Contains("[data-placeholder]::before", look, StringComparison.Ordinal);
+        Assert.Contains("filter: grayscale(1)", look, StringComparison.Ordinal);
+        Assert.Contains("box-shadow: none !important;", look, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Look_applies_only_while_glass_is_on()
+    {
+        // The look is part of the glass stylesheet, which the page script removes when glass is off.
+        Assert.Contains(GlassStyleSheet.RRStudioLook, GlassStyleSheet.Build(new GlassStyleOptions(TextHalo: true)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Copy_buttons_show_only_while_the_reply_is_hovered_CGG_024()
+    {
+        var look = GlassStyleSheet.RRStudioLook;
+
+        Assert.Contains("[data-turn-key] button:is([aria-label=\"Copy\"], [aria-label=\"Copy code\"]) {", look, StringComparison.Ordinal);
+        Assert.Contains("opacity: 0 !important;", look, StringComparison.Ordinal);
+        Assert.Contains("[data-turn-key]:hover button:is([aria-label=\"Copy\"], [aria-label=\"Copy code\"])", look, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Replies_have_no_bold_text_CGG_026() =>
+        Assert.Contains("[data-turn-key] * { font-weight: normal !important; }", GlassStyleSheet.RRStudioLook, StringComparison.Ordinal);
 }

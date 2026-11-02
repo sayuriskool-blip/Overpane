@@ -98,6 +98,14 @@ IDs are `CGG-xxx`; code comments and tests cite them.
 | CGG-015 | The build has its own data folder (`OverpaneChatGlass`) and single-instance names, so it runs alongside a full Overpane build. A second launch shows the running window. |
 | CGG-017 | In the website's own interface, "ChatGPT" reads "----": text nodes and the placeholder, aria-label and title attributes, including content added later. A page script does this in the top frame on chatgpt.com and openai.com only. Conversation turns (AI answers and the user's messages), the composer, conversation titles and code are never changed. An SVG wordmark (`svg[role=img]`) that follows a visually hidden copy of the name is replaced by that renamed text; other logos are unaffected. |
 | CGG-018 | The program is shown as **RRStudio**: window title (taskbar, Alt+Tab), tray tooltip and "Show RRStudio" item, the hide notification, hotkey descriptions, the Settings window and About page, error dialogs, the exe's file description, the install folder and the Start-menu shortcut. The app, window and tray icon is `Assets/rrstudio.ico`, made from the user's 45×45 image (sizes 16–256; above 48 px it is upscaled). |
+| CGG-019 | While glass is on, all page text uses Lucida Console: replies, the user's messages, the composer, the sidebar, menus and code blocks. Math keeps its own fonts. |
+| CGG-020 | While glass is on, these are hidden: the header's New chat, Chat actions and Share buttons and the project breadcrumb; the user message's copy, share and edit buttons; the reply's read-aloud, share, regenerate and more buttons; the code block's word-wrap toggle and border; the composer's attach (+), dictate, voice and send buttons; the "can make mistakes" disclaimer; and web citations with their favicons. Enter still sends, and drag-and-drop or paste still attaches. |
+| CGG-021 | While glass is on, the composer has no surface, border, outline, shadow or placeholder, and its controls are grayscale. |
+| CGG-022 | While glass is on, a "_" marker sits where typing starts. In the one-line composer, the effort/model button sits to its left (CSS grid placement only; the multi-line composer keeps the site's own layout). |
+| CGG-023 | The window draws subtle light-gray typed-character corner marks: " __" over "\|" at the top-left and "\|__" at the bottom-left (Lucida Console). |
+| CGG-024 | While glass is on, the copy buttons of a reply and of its code blocks are invisible until that reply is hovered. |
+| CGG-025 | While glass is on, no scrollbars or scroll arrows are shown; scrolling still works. |
+| CGG-026 | While glass is on, nothing in a reply is bold. |
 | CGG-016 | The caption strip has no background. Its only buttons are pin, ⋯, minimize and hide, drawn as small black icons with no background in any state. They are visible only while the pointer is over the strip (or the ⋯ menu is open). The strip remains a drag handle while invisible. |
 
 ## Verification
