@@ -9,11 +9,17 @@ public static class JournalRules
     private const int SwShowMinNoActive = 7;
 
     /// <summary>
-    /// Order in which entries must be reverted: newest first (LIFO). Reverting in reverse recording order is
-    /// correct even when several entries touched overlapping state of the same window.
+    /// Order in which entries must be reverted: newest first (LIFO), which is correct even when several entries
+    /// touched overlapping state of the same window, except that <see cref="JournalEntryKind.Topmost"/> entries go
+    /// last. Topmost is restored with an asynchronous <c>SetWindowPos</c>, and a later
+    /// <c>SetWindowLong(GWL_EXSTYLE)</c> on the same window can cancel that still-pending request (KNOWLEDGE.md).
+    /// Moving z-order last is safe because no other kind touches it: <c>WS_EX_TOPMOST</c> only changes through
+    /// the topmost operation.
     /// </summary>
     public static IReadOnlyList<JournalEntry> RevertOrder(IEnumerable<JournalEntry> entries) =>
-        [.. entries.OrderByDescending(e => e.Sequence)];
+        [.. entries
+            .OrderBy(e => e.Kind == JournalEntryKind.Topmost ? 1 : 0)
+            .ThenByDescending(e => e.Sequence)];
 
     /// <summary>
     /// Bits of <paramref name="requestedMask"/> whose original value is not yet recorded by

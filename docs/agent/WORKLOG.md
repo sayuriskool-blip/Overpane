@@ -13,6 +13,19 @@
 > - Follow-ups: …
 > ```
 
+## 2026-11-02 — PR #1 CI fix: foreground test and lost-topmost race
+**Agent:** Claude Code (Opus 5.5) · **Branch:** `feat/m1-platform-shell` (PR #1, Auto-fix on)
+
+- **Done:**
+  - Fixed the "Build & test (Debug)" failure. On the CI runner, a new window is already foreground after it settles, so the old foreground test never saw a transition. The test now uses two windows.
+  - While making that reliable, found a real `WindowMutator` bug:
+    - an extended-style write can cancel a pending async topmost request for the same window;
+    - Always on Top is then silently lost while the journal says it was applied.
+  - Fixed it by re-asserting the journaled topmost after style writes, and reverting topmost entries last.
+  - `TestWindow` now signals ready on `Shown`, not `Load`.
+- **Verified:** the Platform suite went from about 1 failure in 5 to 0 in 40 parallel runs. Full solution: 5 runs each in Debug and Release, all green.
+- **IDs:** AOT-002, SHELL-003, SHELL-082, ADR-0005.
+
 ## 2026-11-02 — M1 platform & shell backbone
 **Agent:** Claude Code (Opus 5.5) plus 3 forked subagents in worktrees · **Branch:** `feat/m1-platform-shell` (not pushed)
 

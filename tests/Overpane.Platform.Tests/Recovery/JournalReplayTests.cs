@@ -27,6 +27,7 @@ public sealed class JournalReplayTests : IDisposable
     {
         using var window = new TestWindow();
         var mutator = NewMutator(); // plays the role of the process that later "crashed"
+        // Back-to-back on purpose: the style write must not cancel the still-pending async topmost request.
         Assert.True(mutator.SetTopmost(window.Handle, true).Succeeded);
         Assert.True(mutator.SetLayeredAlpha(window.Handle, 120).Succeeded);
         WindowProbe.WaitUntil(() => WindowProbe.IsTopmost(window.Handle), "the window is topmost");

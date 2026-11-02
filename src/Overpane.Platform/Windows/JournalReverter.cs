@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Overpane.Core.Journal;
+using Overpane.Core.Windows;
 
 namespace Overpane.Platform.Windows;
 
@@ -42,6 +43,11 @@ internal static class JournalReverter
         if (TryRestore(entry, out var error))
         {
             journal.Remove(entry.Id);
+            if (entry.Kind is JournalEntryKind.LayeredAlpha or JournalEntryKind.ExtendedStyle)
+            {
+                ReassertTopmost(journal, entry.Target);
+            }
+
             logger.LogDebug("Reverted {Kind} for window 0x{Hwnd:X}", entry.Kind, entry.Target.Handle);
             return RevertOutcome.Reverted;
         }
@@ -50,6 +56,20 @@ internal static class JournalReverter
             "Could not revert {Kind} for window 0x{Hwnd:X} (pid {Pid}): {Error}; entry kept for a later attempt",
             entry.Kind, entry.Target.Handle, entry.Target.ProcessId, error);
         return RevertOutcome.Failed;
+    }
+
+    /// <summary>
+    /// Re-posts the topmost state that a still-active journal entry wants for <paramref name="target"/>. Call it
+    /// after every <c>SetWindowLong(GWL_EXSTYLE)</c> on a window: the style write can cancel an asynchronous
+    /// <c>SetWindowPos</c> z-order request that is still pending for that window, silently losing Always on Top
+    /// (KNOWLEDGE.md, AOT-002). Re-posting is idempotent; the last request wins.
+    /// </summary>
+    internal static void ReassertTopmost(WindowJournal journal, WindowIdentity target)
+    {
+        if (journal.Find(target, JournalEntryKind.Topmost) is { WasTopmost: { } wasTopmost })
+        {
+            NativeWindowState.TrySetTopmost(target.Handle, !wasTopmost, out _);
+        }
     }
 
     private static bool TryRestore(JournalEntry entry, out string error)

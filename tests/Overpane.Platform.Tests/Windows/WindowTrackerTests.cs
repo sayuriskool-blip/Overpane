@@ -157,15 +157,27 @@ public sealed class WindowTrackerTests : IDisposable
     [Fact]
     public void Foreground_is_reported_and_tracked_SHELL_003()
     {
-        using var window = new TestWindow();
-        var mark = _recorder.Settle(window.Handle);
+        // Two windows, so a real foreground change happens after the mark. Where no foreground lock applies (CI
+        // runners), a new window is already foreground once it has settled, so activating it again would raise
+        // nothing new.
+        using var first = new TestWindow("Foreground first");
+        using var second = new TestWindow("Foreground second");
+        _recorder.Settle(first.Handle);
+        _recorder.Settle(second.Handle);
 
+        const string lockedOut = "Windows' foreground lock did not let the test process take the foreground.";
+        Assert.SkipUnless(TryActivate(first), lockedOut);
+        var mark = _recorder.Settle(first.Handle);
+        Assert.SkipUnless(TryActivate(second), lockedOut);
+
+        Assert.True(_recorder.WaitFor(second.Handle, TrackerEventKind.Foreground, mark));
+        Assert.Equal(second.Handle, _loop.Invoke(() => _tracker.CurrentForeground));
+    }
+
+    private static bool TryActivate(TestWindow window)
+    {
         window.Invoke(f => f.Activate());
-        var isForeground = SpinWait.SpinUntil(() => NativeTestMethods.GetForegroundWindow() == window.Handle, TimeSpan.FromSeconds(2));
-        Assert.SkipUnless(isForeground, "Windows' foreground lock did not let the test process take the foreground.");
-
-        Assert.True(_recorder.WaitFor(window.Handle, TrackerEventKind.Foreground, mark));
-        Assert.Equal(window.Handle, _loop.Invoke(() => _tracker.CurrentForeground));
+        return SpinWait.SpinUntil(() => NativeTestMethods.GetForegroundWindow() == window.Handle, TimeSpan.FromSeconds(2));
     }
 
     [Fact]

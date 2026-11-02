@@ -24,7 +24,9 @@ internal sealed class TestWindow : IDisposable
                 Bounds = bounds ?? new Rectangle(200, 200, 640, 400),
                 ShowInTaskbar = true,
             };
-            _form.Load += (_, _) => _ready.Set();
+            // Shown, not Load: Load fires before the show sequence finishes, and tests that change the window
+            // during it race WinForms' own window setup (flaky topmost/style assertions under parallel load).
+            _form.Shown += (_, _) => _ready.Set();
             if (show)
             {
                 Application.Run(_form);

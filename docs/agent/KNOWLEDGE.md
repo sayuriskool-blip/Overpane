@@ -17,6 +17,15 @@
 - **`GetWindowRect` includes invisible resize borders** on Windows 10/11. Use `DwmGetWindowAttribute(DWMWA_EXTENDED_FRAME_BOUNDS)` for the visible bounds. — MS docs. (AOT-010, GLASS-010)
 - **`SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)`** requires Windows 10 2004+ and works only on windows owned by the calling process. — MS docs. (PIP-051, GLASS-010)
 - **`SWP_ASYNCWINDOWPOS` makes topmost and bounds changes asynchronous** for windows on other threads. Tests must poll for the new state (`WindowProbe.WaitUntil`) rather than assert immediately. — `WindowMutatorTests`, 2026-11-02. (AOT-002, PIP-046)
+- **A `SetWindowLong(GWL_EXSTYLE)` can cancel a still-pending `SWP_ASYNCWINDOWPOS` z-order request for the same window.**
+  - Evidence:
+    - `SetTopmost` (async) immediately followed by `SetLayeredAlpha` lost topmost in about 1 of 5 parallel suite runs; the style never got `WS_EX_TOPMOST` within 3 s.
+    - Waiting for topmost before the style write: 0 failures in 40 runs.
+    - Re-posting the topmost request after the style write: 0 failures in 40 runs.
+  - Fix: `JournalReverter.ReassertTopmost` runs after every extended-style write, and `JournalRules.RevertOrder` reverts topmost entries last.
+  - Applies to any future async positioning (`SetBounds`, PiP placement): re-post or order it after style writes.
+  - — 2026-11-02, CI failure on PR #1. (AOT-002, ADR-0005)
+- **`SetWindowLong(GWL_EXSTYLE)` cannot clear `WS_EX_TOPMOST`.** Writing a stale ex-style without the bit leaves a topmost window topmost; only `SetWindowPos` changes it. — PowerShell probe, Win11 26200, 2026-11-02.
 - **Per-pixel layered windows** (`UpdateLayeredWindow`) have no `GetLayeredWindowAttributes` values. Calling `SetLayeredWindowAttributes` on them wipes their content, so `WindowMutator.SetLayeredAlpha` refuses them. — Win32 docs + mutator design, 2026-11-02. (SPIKE-01, SPIKE-03)
 - **A process's first `ShowWindow` call is swallowed** when the process was started hidden (`STARTUPINFO.wShowWindow`). In a probe, a window shown that way never became visible. This matters for test hosts, and for Overpane's own first window if it is launched hidden. — fork B probe, Win11 26200, 2026-11-02.
 - **WinForms `ShowInTaskbar = true` adds `WS_EX_APPWINDOW`.** A tool window with `APPWINDOW` still gets a taskbar button, so eligibility treats it as an app window. — `WindowInspectorTests`, 2026-11-02. (SHELL-001)

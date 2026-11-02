@@ -12,12 +12,29 @@ public sealed class JournalRulesTests
     {
         var entries = new[]
         {
-            JournalEntry.ForTopmost(Target, false) with { Sequence = 1 },
-            JournalEntry.ForTaskbarTab(Target, true) with { Sequence = 3 },
-            JournalEntry.ForExtendedStyle(Target, 0x20, 0) with { Sequence = 2 },
+            JournalEntry.ForTaskbarTab(Target, true) with { Sequence = 1 },
+            JournalEntry.ForExtendedStyle(Target, 0x20, 0) with { Sequence = 3 },
+            JournalEntry.ForTaskbarTab(Target, true) with { Sequence = 2 },
         };
 
         Assert.Equal([3L, 2L, 1L], JournalRules.RevertOrder(entries).Select(e => e.Sequence));
+    }
+
+    [Fact]
+    public void Topmost_entries_are_reverted_last_so_a_style_write_cannot_cancel_them_AOT_002()
+    {
+        var entries = new[]
+        {
+            JournalEntry.ForExtendedStyle(Target, 0x20, 0) with { Sequence = 1 },
+            JournalEntry.ForTopmost(Target, false) with { Sequence = 3 },
+            JournalEntry.ForTaskbarTab(Target, true) with { Sequence = 2 },
+            JournalEntry.ForTopmost(Target with { Handle = 0x20 }, false) with { Sequence = 4 },
+        };
+
+        var order = JournalRules.RevertOrder(entries);
+
+        Assert.Equal([2L, 1L, 4L, 3L], order.Select(e => e.Sequence));
+        Assert.All(order.Skip(2), e => Assert.Equal(JournalEntryKind.Topmost, e.Kind));
     }
 
     [Theory]

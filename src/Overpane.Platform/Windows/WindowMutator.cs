@@ -88,7 +88,7 @@ public sealed class WindowMutator(WindowJournal journal, ILogger<WindowMutator> 
         }
 
         var applyFlags = LwaAlpha | (original.Flags & LwaColorKey);
-        return Apply(
+        var result = Apply(
             JournalEntry.ForLayered(target, original),
             () =>
             {
@@ -102,6 +102,13 @@ public sealed class WindowMutator(WindowJournal journal, ILogger<WindowMutator> 
             },
             "Could not make the window transparent.",
             undoOnFailure: true);
+
+        if (result.Succeeded)
+        {
+            JournalReverter.ReassertTopmost(Journal, target);
+        }
+
+        return result;
     }
 
     /// <inheritdoc />
@@ -128,7 +135,7 @@ public sealed class WindowMutator(WindowJournal journal, ILogger<WindowMutator> 
         }
 
         var updated = (current & ~mask) | (value & mask);
-        return Apply(
+        var result = Apply(
             JournalEntry.ForExtendedStyle(target, mask, current),
             () =>
             {
@@ -146,6 +153,13 @@ public sealed class WindowMutator(WindowJournal journal, ILogger<WindowMutator> 
                 return 0;
             },
             "Could not change the window's style.");
+
+        if (result.Succeeded && updated != current)
+        {
+            JournalReverter.ReassertTopmost(Journal, target);
+        }
+
+        return result;
     }
 
     /// <inheritdoc />
