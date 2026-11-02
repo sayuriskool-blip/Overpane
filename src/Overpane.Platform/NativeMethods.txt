@@ -33,3 +33,17 @@ UnregisterHotKey
 SetLayeredWindowAttributes
 UpdateLayeredWindow
 SetWindowDisplayAffinity
+
+// --- Window mutation & journal replay (SHELL-080, ADR-0005)
+GetWindowLong
+SetWindowLong
+GetLayeredWindowAttributes
+GetWindowPlacement
+SetWindowPlacement
+IsHungAppWindow
+RedrawWindow
+HWND_TOPMOST
+HWND_NOTOPMOST
+WINDOW_EX_STYLE
+ITaskbarList
+TaskbarList

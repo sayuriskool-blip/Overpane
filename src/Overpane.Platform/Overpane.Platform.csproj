@@ -20,4 +20,9 @@
     <ProjectReference Include="..\Overpane.Core\Overpane.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Integration tests read real window state through the internal native helpers. -->
+    <InternalsVisibleTo Include="Overpane.Platform.Tests" />
+  </ItemGroup>
+
 </Project>
