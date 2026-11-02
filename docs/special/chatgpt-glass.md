@@ -73,7 +73,7 @@ The special build uses its own folder names and single-instance names, so it run
 - Embedded iframes (e.g. some canvas or preview content) get glass when they load, and toggling updates them too. A frame whose color scheme differs from the page's may still paint an opaque canvas (not observed yet).
 - No blur of what is behind the window.
 - Each launch opens ChatGPT's start page rather than the last conversation.
-- CGG-017: the "ChatGPT" label on the sidebar's product switcher still shows after the rename (observed 2026-11-02). It is probably not a plain text node (an image, SVG or shadow DOM); not investigated yet. The composer placeholder is redrawn by a stylesheet rule because it is CSS content of the editor.
+- CGG-017: logos drawn as an SVG wordmark next to a visually hidden text copy of the name (the sidebar's product switcher) are handled by showing the renamed text and hiding the wordmark. Other image logos are not changed.
 
 ## Requirements (special build)
 
@@ -96,7 +96,7 @@ IDs are `CGG-xxx`; code comments and tests cite them.
 | CGG-013 | Sign-in happens in the page; the app never handles credentials. The WebView2 profile lives in the app's local data folder. |
 | CGG-014 | WebView2 failures recover: a renderer crash or hang reloads the page; a browser-process exit recreates the view; a missing runtime shows a message with a download link. |
 | CGG-015 | The build has its own data folder (`OverpaneChatGlass`) and single-instance names, so it runs alongside a full Overpane build. A second launch shows the running window. |
-| CGG-017 | In the website's own interface, "ChatGPT" reads "----": text nodes and the placeholder, aria-label and title attributes, including content added later. A page script does this in the top frame on chatgpt.com and openai.com only. Conversation turns (AI answers and the user's messages), the composer, conversation titles and code are never changed. Logos drawn as images or SVG are unaffected. |
+| CGG-017 | In the website's own interface, "ChatGPT" reads "----": text nodes and the placeholder, aria-label and title attributes, including content added later. A page script does this in the top frame on chatgpt.com and openai.com only. Conversation turns (AI answers and the user's messages), the composer, conversation titles and code are never changed. An SVG wordmark (`svg[role=img]`) that follows a visually hidden copy of the name is replaced by that renamed text; other logos are unaffected. |
 | CGG-018 | The program is shown as **RRStudio**: window title (taskbar, Alt+Tab), tray tooltip and "Show RRStudio" item, the hide notification, hotkey descriptions, the Settings window and About page, error dialogs, the exe's file description, the install folder and the Start-menu shortcut. The app, window and tray icon is `Assets/rrstudio.ico`, made from the user's 45×45 image (sizes 16–256; above 48 px it is upscaled). |
 | CGG-016 | The caption strip has no background. Its only buttons are pin, ⋯, minimize and hide, drawn as small black icons with no background in any state. They are visible only while the pointer is over the strip (or the ⋯ menu is open). The strip remains a drag handle while invisible. |
 

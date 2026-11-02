@@ -60,6 +60,15 @@ public sealed class ChatGlassBrandingTests
     }
 
     [Fact]
+    public void Svg_wordmarks_give_way_to_their_hidden_text_CGG_017()
+    {
+        var script = ChatGlassBranding.InterfaceRenameScript();
+
+        Assert.Contains("svg[role=\"img\"] { display: none !important; }", script, StringComparison.Ordinal);
+        Assert.Contains("getAttribute('role') === 'img'", script, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Hostile_words_cannot_break_out_of_the_script()
     {
         var script = ChatGlassBranding.InterfaceRenameScript("a'\"</script>\n", "b'\"");
