@@ -4,6 +4,7 @@
 
 - **Last updated:** 2026-11-02
 - **This branch:** `special/chatgpt-glass`, the **ChatGPT Glass special build**, shown to the user as **RRStudio** (CGG-017/018). It is never merged into `main`; for the main product's status (M2 Always on Top), see `docs/agent/STATUS.md` on `main`.
+- **Standalone since 2026-11-02:** the finished program lives in its own private repo, `sayuriskool-blip/RRStudio` (checkout `C:/Users/PC/Documents/GitHub/RRStudio`). It is installed as `RRStudio.exe`, with data in the `RRStudio` app-data folders. Update the standalone there when the owner asks. This branch is the historical source, and the full app will offer this look as a preset.
 - **What it is:** docs/special/chatgpt-glass.md (usage, data folders, limits, requirements CGG-001…028).
 - **Local toolchain:** .NET SDK 10.0.403 in `%LOCALAPPDATA%\Microsoft\dotnet`. Set `DOTNET_ROOT` and `PATH` to it before building.
 

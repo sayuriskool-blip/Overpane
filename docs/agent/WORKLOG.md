@@ -13,6 +13,17 @@
 > - Follow-ups: …
 > ```
 
+## 2026-11-02 — Extracted as the standalone RRStudio repo
+**Agent:** Claude Code (Opus 5.5)
+
+- **Done:**
+  - Created the private repo `sayuriskool-blip/RRStudio` with fresh history.
+  - Renamed: projects, namespaces and exe are RRStudio; `CGG-` became `RRS-`; ChatGlass identifiers became Studio/Branding/SiteNavigation.
+  - Docs: README, docs/requirements.md, a curated KNOWLEDGE and AGENTS.
+  - Copied the user's data from the `OverpaneChatGlass` app-data folders to `RRStudio`, including the settings keys. The old folders are kept as a backup.
+  - Installed `RRStudio.exe`; the previous build was set aside as `Programs/RRStudio.previous-build`.
+- **Verified:** 368 tests. The installed app starts signed in with its settings, and the taskbar shows "RRStudio".
+
 ## 2026-11-02 — Uploaded images: square, grayscale, translucent (CGG-028)
 **Agent:** Claude Code (Opus 5.5) · **Branch:** `special/chatgpt-glass`
 
