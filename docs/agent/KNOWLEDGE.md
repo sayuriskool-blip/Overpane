@@ -32,6 +32,7 @@
 - **XML comments cannot contain `--`.** Writing `--watchdog` inside `<!-- -->` in a csproj broke every CI job (MSB4025). — CI run 41412998071.
 - **CsWin32 output** is emitted to `src/Overpane.Platform/obj/<cfg>/<tfm>/generated/` (`EmitCompilerGeneratedFiles=true`). Read the generated signatures there instead of guessing overloads.
 - **MAX_PATH:** test executables under very deep checkout paths fail to start with Win32Exception 206 ("filename or extension is too long"). Keep checkouts in a short path such as `C:\src\Overpane`. — local, 2026-11-02.
+- **Claude Code subagent worktrees (`isolation: "worktree"`) branch from the default branch (`main`), not from the current feature branch.** Tell each subagent to `git merge --ff-only <feature-commit>` first. — 2026-11-02, M1 parallel build.
 - **Local SDK without admin:** Microsoft's signed `dotnet-install.ps1 -Channel 10.0 -InstallDir %LOCALAPPDATA%\Microsoft\dotnet`. Then set `DOTNET_ROOT` and `PATH` to that folder. — 2026-11-02.
 
 ## App-specific quirks
