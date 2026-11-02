@@ -10,7 +10,7 @@
   <!-- CGG-001: no system frame; our own caption strip. GlassFrameThickness 0 because per-pixel alpha comes from
        OwnWindowComposition.EnablePerPixelAlpha (extending the frame shows the accent color on Windows 11). -->
   <WindowChrome.WindowChrome>
-    <WindowChrome CaptionHeight="28" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0"
+    <WindowChrome CaptionHeight="34" ResizeBorderThickness="14" GlassFrameThickness="0" CornerRadius="0"
                   UseAeroCaptionButtons="False" />
   </WindowChrome.WindowChrome>
 
@@ -20,7 +20,7 @@
     <!-- CGG-016: icon-only caption buttons, black, no background in any state; hover and press change the icon only. -->
     <Style x:Key="CaptionButton" TargetType="ButtonBase">
       <Setter Property="Width" Value="26" />
-      <Setter Property="Height" Value="28" />
+      <Setter Property="Height" Value="20" />
       <Setter Property="Foreground" Value="#CC000000" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
@@ -70,7 +70,7 @@
 
   <Grid x:Name="Root">
     <Grid.RowDefinitions>
-      <RowDefinition Height="28" />
+      <RowDefinition Height="34" />
       <RowDefinition />
     </Grid.RowDefinitions>
 
@@ -80,7 +80,8 @@
     <!-- CGG-016: the caption strip has no background and its buttons appear only while the pointer is over it.
          It stays a drag handle (WindowChrome caption) while invisible. -->
     <Border x:Name="TitleBar" Background="Transparent">
-      <StackPanel x:Name="CaptionButtons" HorizontalAlignment="Right" Orientation="Horizontal" Margin="0,0,4,0"
+      <!-- CGG-027: the buttons sit below the 14 DIP top resize band and clear of the 28 DIP top-right corner handle. -->
+      <StackPanel x:Name="CaptionButtons" HorizontalAlignment="Right" VerticalAlignment="Bottom" Orientation="Horizontal" Margin="0,0,28,0"
                   Opacity="0">
         <Button x:Name="PinButton" Style="{StaticResource CaptionButton}" Content="&#xE718;"
                 AutomationProperties.Name="Keep on top" ToolTip="Keep on top" Click="OnPinButtonClick" />
@@ -95,8 +96,9 @@
 
     <!-- The WebView2 control is created in code so it can be recreated after a browser-process failure (CGG-014).
          Its 6 px inset keeps the window's resize border on our HWND: the browser's child window would swallow it. -->
-    <!-- The bottom inset is taller than the side ones to leave room for the bottom-left corner mark (CGG-023). -->
-    <Grid x:Name="WebHost" Grid.Row="1" Margin="6,0,6,14" />
+    <!-- CGG-027: a 14 DIP inset on the sides and bottom keeps the resize band on our HWND (the browser's child window
+         would swallow it) and leaves room for the bottom-left corner mark (CGG-023). -->
+    <Grid x:Name="WebHost" Grid.Row="1" Margin="14,0,14,14" />
 
     <!-- CGG-023: subtle typed-character corner marks at the window's top-left and bottom-left. They are drawn by the
          window, outside the page, because WPF cannot draw over the browser's child window. -->

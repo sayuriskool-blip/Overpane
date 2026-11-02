@@ -13,6 +13,15 @@
 > - Follow-ups: …
 > ```
 
+## 2026-11-02 — Easier resizing (CGG-027)
+**Agent:** Claude Code (Opus 5.5) · **Branch:** `special/chatgpt-glass`
+
+- **Done:**
+  - 14 DIP resize bands on all edges and 28 DIP diagonal corner handles. The logic is pure (`ResizeZones`, Core, tested); a WM_NCHITTEST hook added after WindowChrome's runs first.
+  - The page is inset 14 DIP on the sides and bottom.
+  - The caption strip is now 34 DIP; its buttons are 20 DIP tall, bottom-aligned and 28 DIP from the right.
+- **Verified:** WM_NCHITTEST probes on the installed window at 150%: edges at 5 and 20 px give LEFT/RIGHT/TOP/BOTTOM; corners up to 40 px along either edge give the diagonal codes; caption middle gives CAPTION; buttons and page give CLIENT. 367 tests, zero warnings.
+
 ## 2026-11-02 — RRStudio look: bare composer, fewer controls, Lucida Console
 **Agent:** Claude Code (Opus 5.5) · **Branch:** `special/chatgpt-glass`
 

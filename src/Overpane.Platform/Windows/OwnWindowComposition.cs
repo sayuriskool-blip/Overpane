@@ -99,6 +99,19 @@ public static class OwnWindowComposition
         return !under.IsNull && PInvoke.GetAncestor(under, GET_ANCESTOR_FLAGS.GA_ROOT) == (HWND)hwnd;
     }
 
+    /// <summary>The window's rectangle in screen coordinates, physical pixels (GetWindowRect).</summary>
+    public static bool TryGetBounds(nint hwnd, out PixelRect bounds)
+    {
+        if (!PInvoke.GetWindowRect((HWND)hwnd, out var rect))
+        {
+            bounds = default;
+            return false;
+        }
+
+        bounds = new PixelRect(rect.left, rect.top, rect.right, rect.bottom);
+        return true;
+    }
+
     /// <summary>Moves and sizes a window in screen coordinates without activating it or changing its z-order.</summary>
     public static bool TrySetBounds(nint hwnd, PixelRect bounds) =>
         PInvoke.SetWindowPos(

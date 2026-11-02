@@ -157,6 +157,9 @@ internal sealed partial class ChatGlassWindow : Window
     {
         base.OnSourceInitialized(e);
 
+        // Added after WindowChrome's own hook, so it runs first and owns the resize bands (CGG-027).
+        HwndSource.FromHwnd(Handle)?.AddHook(OnResizeHitTest);
+
         var hwnd = Handle;
         // WPF clears to an opaque color unless told otherwise; transparent black lets DWM see through (CGG-001).
         if (HwndSource.FromHwnd(hwnd)?.CompositionTarget is { } target)
@@ -191,6 +194,49 @@ internal sealed partial class ChatGlassWindow : Window
                 WindowState = WindowState.Maximized;
             }
         }
+    }
+
+    /// <summary>
+    /// CGG-027: answers WM_NCHITTEST for the invisible resize bands and the larger corner handles; everything else
+    /// (caption drag, buttons, page) is left to WindowChrome.
+    /// </summary>
+    private nint OnResizeHitTest(nint hwnd, int msg, nint wParam, nint lParam, ref bool handled)
+    {
+        const int WmNcHitTest = 0x0084;
+        if (msg != WmNcHitTest || WindowState != WindowState.Normal || ResizeMode != ResizeMode.CanResize ||
+            !OwnWindowComposition.TryGetBounds(hwnd, out var bounds))
+        {
+            return 0;
+        }
+
+        // lParam holds signed 16-bit screen coordinates (negative on monitors left of or above the primary).
+        var x = unchecked((short)(lParam.ToInt64() & 0xFFFF)) - bounds.Left;
+        var y = unchecked((short)((lParam.ToInt64() >> 16) & 0xFFFF)) - bounds.Top;
+        var scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        var zone = ResizeZones.Classify(
+            x, y, bounds.Width, bounds.Height,
+            (int)Math.Round(ResizeZones.EdgeDip * scale),
+            (int)Math.Round(ResizeZones.CornerDip * scale));
+
+        var code = zone switch
+        {
+            ResizeZone.Left => 10, // HTLEFT
+            ResizeZone.Right => 11, // HTRIGHT
+            ResizeZone.Top => 12, // HTTOP
+            ResizeZone.TopLeft => 13, // HTTOPLEFT
+            ResizeZone.TopRight => 14, // HTTOPRIGHT
+            ResizeZone.Bottom => 15, // HTBOTTOM
+            ResizeZone.BottomLeft => 16, // HTBOTTOMLEFT
+            ResizeZone.BottomRight => 17, // HTBOTTOMRIGHT
+            _ => 0,
+        };
+        if (code == 0)
+        {
+            return 0;
+        }
+
+        handled = true;
+        return code;
     }
 
     private static SolidColorBrush Freeze(SolidColorBrush brush)
