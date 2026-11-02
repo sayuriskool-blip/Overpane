@@ -19,8 +19,7 @@
 ## Next (in order)
 1. **Manual check (user):** right-click the tray icon (it may be in the overflow) → menu items present → **Exit**. Then confirm `data\logs\watchdog.log` says "exited cleanly".
 2. Push `feat/m1-platform-shell`, open a PR, and get CI green (the CI test step now uses `dotnet test --solution`).
-3. Update `docs/architecture.md`: the solution layout now has Core/{Journal,Windows,Startup,Diagnostics}, Platform/{Windows,Hotkeys,Recovery}, App/{Recovery,Shell/Hotkeys,Shell/Settings}, and tests/Overpane.Platform.Tests.
-4. M2: SPIKE-07 (border z-order), then AOT-001…021 and the arrow/toolbar (SHELL-010…024).
+3. M2: SPIKE-07 (border z-order), then AOT-001…021 and the arrow/toolbar (SHELL-010…024).
 
 ## Blockers / open questions for the user
 - WindowTop and the NVIDIA Overlay hold Alt+Z and Alt+1 on this PC, so those defaults show "in use by another app". Quit WindowTop before manual testing.

@@ -97,3 +97,9 @@ Read [`docs/architecture.md`](docs/architecture.md) for the full layout.
 - Testing PiP/Glass can hide or make transparent real windows on the developer's machine. Always keep the watchdog enabled in Debug builds. Know the recovery: the tray **Exit**, or run `Overpane.exe --restore-all` (M1).
 - Don't experiment on elevated system windows, or on apps holding unsaved user work, without asking.
 - Spikes live in `spikes/` on spike branches and are never merged into `src/`.
+
+## 9. Using subagents (owner's standing instruction)
+
+- **Parallelize only when quality is unaffected.** Each subagent owns a disjoint set of files and works in its own worktree. The orchestrating agent reviews, merges and integrates the work, and verifies the real app itself.
+- **Model choice:** use a cheaper model only for tasks it can do **just as well**, such as mechanical edits, searches, log or doc sweeps and read-only research. Anything that could affect the application's quality in any way gets the strongest model: architecture, Win32/DWM/GPU code, tests, UI, reviews and integration. When in doubt, choose quality.
+- **Worktrees branch from `main`.** Tell each subagent to fast-forward to the feature commit first (see KNOWLEDGE.md). Only one normal-mode `Overpane.exe` can run at a time across all worktrees.

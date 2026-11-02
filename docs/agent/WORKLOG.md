@@ -34,7 +34,8 @@
 - **IDs touched:** SHELL-001/002/003/030/031/032/040/041/050/070/072/073/074/080/081/082/083/084/085, NFR-010.
 - **Verified:** 230 tests. Real-app run: watchdog crash recovery, tracker, settings, hotkeys.
 - **Not verified:** tray Exit live, cloak, elevated, mixed DPI.
-- **Follow-ups:** see STATUS "Next". `architecture.md` still needs the M1 layout.
+- **Docs:** `architecture.md` now shows the M1 layout. Added AGENTS.md §9, the owner's standing instruction on subagents: parallelize only without quality loss, and use cheaper models only where they are genuinely equivalent.
+- **Follow-ups:** see STATUS "Next".
 
 ## 2026-11-02 — Project bootstrap (M0)
 **Agent:** Claude Code (Opus 5.5) · **Branch:** `main` (initial commit)
