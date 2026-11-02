@@ -76,6 +76,14 @@ public sealed class HotkeyCatalogTests
     }
 
     [Fact]
+    public void Available_bindings_are_the_implemented_actions_in_catalog_order()
+    {
+        var available = new HotkeySettings().Available().Select(binding => binding.Action).ToList();
+
+        Assert.Equal([HotkeyAction.ToggleGlass, HotkeyAction.ToggleChatGlassWindow], available);
+    }
+
+    [Fact]
     public void Every_available_action_is_bound_by_default()
     {
         var defaults = new HotkeySettings();

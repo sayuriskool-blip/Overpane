@@ -13,6 +13,26 @@
 > - Follow-ups: …
 > ```
 
+## 2026-11-02 — ChatGPT Glass special build
+**Agent:** Claude Code (Opus 5.5) · **Branch:** `special/chatgpt-glass` (never merged into `main`)
+
+- **Done:**
+  - The user chose route B: a WebView2 window hosting chatgpt.com, rather than glass over the ChatGPT desktop app (route A, SPIKE-03, not run).
+  - Prototype first: windowed WebView2 with a transparent default background over a WPF window. Extending the DWM frame shows the accent color on Windows 11; blur-behind with an empty region gives real per-pixel alpha (KNOWLEDGE.md).
+  - Built CGG-001…016 (docs/special/chatgpt-glass.md):
+    - Core: settings section, link policy, stylesheet builder, page script, default layout.
+    - Platform: `OwnWindowComposition`.
+    - App: `ChatGlassWindow`, `ChatGlassController`, ⋯ menu, tray.
+    - Only implemented actions register hotkeys (`HotkeyCatalog.Available`).
+    - Own data folder and mutex names.
+  - `scripts/publish-chatgpt-glass.ps1` publishes a self-contained folder to `%LOCALAPPDATA%\Programs\ChatGPT Glass`.
+- **User feedback round 1:** "everything works perfectly in terms of function". They asked for a caption strip with no background and only pin, ⋯, minimize and X as small black icons, shown only on hover (CGG-016). Done.
+- **Bug found and fixed:** opening Settings crashed the Hotkeys page (KeyNotFoundException). The page refreshed rows for hotkeys this build hides. Both the page and the service now use `HotkeySettings.Available()`. The crash handler had kept the app alive.
+- **Also:** the hotkey service no longer logs a summary on every unrelated settings change (zoom and placement saves).
+- **Verified:** 306 tests (1 known skip), Release with zero warnings. Real app on the dev PC: see docs/special/chatgpt-glass.md § Verification.
+- **Not verified:** Windows 10, mixed-DPI moves, WebView2 process-failure recovery, Google sign-in.
+- **Follow-ups:** more cosmetic changes requested by the user (pending). Possibly restore the last conversation on launch.
+
 ## 2026-11-02 — M1 closed
 **Agent:** Claude Code (Opus 5.5) · **PR:** #1 merged into `main`
 

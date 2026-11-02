@@ -147,25 +147,28 @@ internal sealed class HotkeyService(SettingsService settings, ILogger<HotkeyServ
             return;
         }
 
+        // Every settings change retries failed registrations, but only a change to the bindings themselves is worth
+        // a summary line: the ChatGPT Glass window saves zoom and placement often.
+        var hotkeysChanged = !e.Previous.Hotkeys.Available().SequenceEqual(e.Current.Hotkeys.Available());
         if (_window.Dispatcher.CheckAccess())
         {
-            ApplySettingsChange();
+            ApplySettingsChange(hotkeysChanged);
         }
         else
         {
-            _window.Dispatcher.InvokeAsync(ApplySettingsChange);
+            _window.Dispatcher.InvokeAsync(() => ApplySettingsChange(hotkeysChanged));
         }
     }
 
-    private void ApplySettingsChange()
+    private void ApplySettingsChange(bool hotkeysChanged)
     {
         if (IsSuspended)
         {
-            _changedWhileSuspended = true; // applied (and summarized) on the matching Resume
+            _changedWhileSuspended |= hotkeysChanged; // applied (and summarized) on the matching Resume
             return;
         }
 
-        Sync(logSummary: true);
+        Sync(logSummary: hotkeysChanged);
     }
 
     /// <summary>
@@ -180,7 +183,7 @@ internal sealed class HotkeyService(SettingsService settings, ILogger<HotkeyServ
         }
 
         // Actions this build does not implement never claim a chord other apps may need.
-        var desired = settings.Current.Hotkeys.All().Where(binding => HotkeyCatalog.Available.Contains(binding.Action)).ToList();
+        var desired = settings.Current.Hotkeys.Available().ToList();
 
         // Release registrations whose chord changed or was cleared.
         foreach (var (action, chord) in desired)

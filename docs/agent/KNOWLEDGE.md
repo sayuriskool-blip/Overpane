@@ -58,6 +58,11 @@ All observed on Windows 11 build 26200 with own-process hooks, 2026-11-02 (fork 
 ## DWM
 - **DWM thumbnails of a minimized window are not live.** That is why the hidden-original needs a non-minimized mechanism. — reference release notes (#242) + MS docs. (PIP-021, SPIKE-01)
 - **A thumbnail draws over the destination HWND's client area**, on top of any content there. Keep chrome outside `rcDestination`. — MS docs. (PIP-011)
+- **Per-pixel transparency for our own top-level window: use blur-behind with an empty region, not an extended frame.**
+  - WPF `WindowChrome` with `GlassFrameThickness="-1"` (frame extended over the whole client area) plus a transparent clear color is *not* see-through on Windows 11: DWM fills the extended frame with the accent color (purple on the dev PC), with or without `DWMWA_SYSTEMBACKDROP_TYPE = DWMSBT_NONE`.
+  - `DwmEnableBlurBehindWindow` with `DWM_BB_ENABLE | DWM_BB_BLURREGION` and the empty region `CreateRectRgn(0, 0, -1, -1)` makes DWM compose the client area with its alpha channel and draw no blur. The region can be deleted right after the call. Hit-testing stays rectangular: fully transparent pixels still receive clicks (the window is not layered).
+  - In WPF also set `HwndSource.CompositionTarget.BackgroundColor = Colors.Transparent` and keep `GlassFrameThickness="0"`.
+  - — prototype screenshots over a known backdrop, Win11 26200, 2026-11-02. (CGG-001; relevant to GLASS-024)
 
 ## Windows.Graphics.Capture
 - `GraphicsCaptureSession.IsBorderRequired` (disable the yellow border) needs Windows 11 or Windows 10 2104+, plus the `graphicsCaptureWithoutBorder` capability for packaged apps. — MS docs. (GLASS-020)
@@ -75,9 +80,15 @@ All observed on Windows 11 build 26200 with own-process hooks, 2026-11-02 (fork 
 - **System.Text.Json has no built-in `nint` support.** `JournalEntry.Target` uses a `[JsonConverter]` that stores HWNDs as int64. — fork A, 2026-11-02.
 - **The single-instance mutex is session-wide**, so only one `Overpane.exe` (normal mode) can run at a time across all checkouts and worktrees. Watchdog and restore-all modes don't take the mutex. — M1 parallel build, 2026-11-02.
 - **A real WindowTop install is running on the dev machine.** Its arrow and toolbar windows show up in window enumeration and can interfere with manual testing of the arrow, toolbar and hotkeys (Alt+Z and Alt+Q collide). Quit it before manual acceptance tests. — fork B enumeration, 2026-11-02.
+- **Claude Code tool parameters decode `\uXXXX` escapes.** Writing C# such as `"\uE718"` through the Write tool or a heredoc stores the raw private-use character instead. Generate such escapes from a script (e.g. Python `chr(92) + "uE718"`), or use XAML `&#xE718;` entities. — 2026-11-02.
+- **The dev PC's primary monitor is 3840×2160 at 150%.** DPI-unaware probes (plain PowerShell) see it as 2560×1440; call `SetProcessDPIAware` before reading coordinates or taking screenshots. — 2026-11-02.
 - **Local SDK without admin:** Microsoft's signed `dotnet-install.ps1 -Channel 10.0 -InstallDir %LOCALAPPDATA%\Microsoft\dotnet`. Then set `DOTNET_ROOT` and `PATH` to that folder. — 2026-11-02.
 
 ## App-specific quirks
+- **Windowed (HWND) WebView2 with `DefaultBackgroundColor = Transparent` shows its parent window's pixels**, including alpha that DWM honors (see DWM above), so the desktop shows through transparent page areas. No composition (visual) hosting is needed, and input, IME and accessibility stay native. — ChatGPT Glass prototype, WebView2 runtime 156 / SDK 1.0.4314.35, 2026-11-02. (CGG-001)
+- **WebView2 156 supports CSS relative color syntax with `currentColor`** (`rgb(from currentColor r g b)`), so a text-shadow color can be derived per element; a luminance test scaled far past 0..255 and clamped by `rgb()` yields black for light text and white for dark text. — screenshots in both page themes, 2026-11-02. (CGG-006)
+- **chatgpt.com front ends:** the signed-out page (`/unauth-mweb/`) uses atomic StyleX-style class names (`x1abc…`) and a `form` containing `textarea#mobile-composer-prompt`; the signed-in app is a different front end. Class names and ids are not stable selectors; ARIA roles, element types and `form:has(textarea, [contenteditable=true])` are. — DOM inspection, 2026-11-02. (CGG-002)
+- **WPF gets no `MouseEnter`/`MouseLeave` over a `WindowChrome` caption area**: it is non-client (`HTCAPTION`), so only elements with `IsHitTestVisibleInChrome` see the mouse. Detect hover by polling `GetCursorPos` + `WindowFromPoint` (root must be our window). — ChatGPT Glass caption strip, 2026-11-02. (CGG-016)
 - **Chromium** pauses video and rendering for windows it considers occluded (native window occlusion tracking). The hidden-original mechanism must not trigger this. — reference issue #146. (PIP-020)
 - **Microsoft Edge** (historically) drops topmost on its own. Hence the topmost watchdog. — reference v3.3.9. (AOT-030)
 

@@ -146,7 +146,8 @@ internal sealed class HotkeysPage : UserControl
 
     private void Refresh()
     {
-        var bindings = _settings.Current.Hotkeys.All().ToList();
+        // Rows exist only for the actions this build implements; hidden ones must not raise conflicts either.
+        var bindings = _settings.Current.Hotkeys.Available().ToList();
         var issues = HotkeyValidator.Validate(bindings);
 
         foreach (var (action, chord) in bindings)

@@ -1,0 +1,103 @@
+# ChatGPT Glass (special build)
+
+A see-through ChatGPT window. It lives on the `special/chatgpt-glass` branch, which is **never merged into `main`**. It reuses Overpane's shell (settings, hotkeys, tray, logging, crash handler, single instance), but has none of the M2+ features (Always on Top for other windows, PiP, toolbar).
+
+## What it is
+
+Overpane opens its own window that hosts **chatgpt.com** in Microsoft Edge WebView2. With **Glass** on, every page surface becomes transparent, so only the prompt and response text, images, the input box, and menus or dialogs stay visible. Your desktop shows through everywhere else.
+
+Because the page is real web content, typing, scrolling, clicking, selecting, copy and paste, IME, voice input, file upload and keyboard shortcuts all work natively. Nothing is captured or re-rendered.
+
+This is route **B** of the two routes considered. Route A (glass over the ChatGPT desktop app via capture and a shader, SPIKE-03) was not chosen: it is more complex, and its text would be a processed copy.
+
+It **never touches other apps' windows**, including the ChatGPT desktop app. Exit or a crash simply closes our own window; there is nothing to restore.
+
+## Install / update / run
+
+Requirements: Windows 10 2004+ or Windows 11, and the Microsoft Edge WebView2 Runtime (preinstalled on Windows 11).
+
+```powershell
+# from the repo root (branch special/chatgpt-glass)
+powershell -ExecutionPolicy Bypass -File scripts\publish-chatgpt-glass.ps1
+# optional: also add a Start menu shortcut
+powershell -ExecutionPolicy Bypass -File scripts\publish-chatgpt-glass.ps1 -StartMenuShortcut
+```
+
+- The script builds a **self-contained** folder (no .NET install needed), by default `%LOCALAPPDATA%\Programs\ChatGPT Glass`.
+- Start it with `Overpane.exe` in that folder.
+- To update, exit the app (⋯ → Exit, or tray → Exit) and run the script again. Your sign-in and settings are kept, because they live outside that folder.
+- From source instead: `dotnet run --project src/Overpane.App`.
+
+## Using it
+
+| Action | How |
+|---|---|
+| Glass on/off | **Ctrl+Alt+G**, ⋯ → Glass, or tray → Glass |
+| Show / hide the window | **Ctrl+Alt+C**, or click the tray icon. The X button hides it to the tray. |
+| Window buttons | Hover over the top strip of the window: pin (keep on top), ⋯ (more options), minimize, hide (X). The strip is invisible otherwise, but you can always drag the window by it. Double-click it to maximize. |
+| Keep on top | Pin button, ⋯ → Keep on top, or tray → Keep on top |
+| Background tint | ⋯ → Background tint (None, 15–70% black behind the page) |
+| Text halo | ⋯ → Text halo: an outline in the opposite brightness of each text color, for readability over busy backgrounds |
+| Page theme | ⋯ → Page theme: Dark (default), Follow Windows, or Light. ChatGPT's own theme setting must be "System" for this to apply. |
+| Zoom | Ctrl + mouse wheel, Ctrl+Plus/Minus, Ctrl+0. Remembered. |
+| Reload / home / open in browser | ⋯ menu (F5 also reloads) |
+| Hotkeys | ⋯ → Settings → Hotkeys |
+| Exit | ⋯ → Exit, or tray → Exit |
+
+**Signing in:** use the Log in button inside the window. Email, Microsoft and Apple sign-in work. Google may refuse sign-in from embedded browsers. Overpane never sees or stores your credentials: the sign-in is between the page and OpenAI, and the session is kept in the WebView2 profile.
+
+**Links:** links from ChatGPT to other sites open in your default browser. ChatGPT pages and the sign-in flow stay in the window.
+
+**Custom style:** ⋯ → Edit custom style opens `glass.user.css` in Notepad. Rules there are added after the built-in glass style while glass is on, and apply as soon as you save. The file has examples, e.g. hiding the sidebar or giving your own messages a faint backdrop. Use it if a ChatGPT site update makes something look wrong before the app is updated.
+
+## Where things are stored
+
+| What | Where |
+|---|---|
+| Settings (`settings.json`), custom style (`glass.user.css`) | `%APPDATA%\OverpaneChatGlass` |
+| WebView2 profile (sign-in cookies, cache) | `%LOCALAPPDATA%\OverpaneChatGlass\WebView2` |
+| Logs, crash reports | `%LOCALAPPDATA%\OverpaneChatGlass\logs`, `…\crash` |
+
+To sign out completely, sign out in ChatGPT, or exit and delete the `WebView2` folder.
+
+The special build uses its own folder names and single-instance names, so it runs alongside a full Overpane build.
+
+## Known limits
+
+- The window draws its own transparency (per-pixel alpha). Clicks on see-through areas still go to the ChatGPT window, not to what is behind it; move or hide the window to reach things underneath.
+- Glass removes **all** backgrounds outside the composer, menus and dialogs: user-message bubbles, code-block backgrounds, buttons. That is by design ("only text"). Add your own backdrops via the custom style if you want some back.
+- With Background tint at None and text halo off, text over a busy or same-colored background can be hard to read. Use the tint or the halo.
+- The stylesheet uses only semantic selectors (element types, ARIA roles, the composer's text field), never ChatGPT's class names, because those change with every deployment. A large redesign of chatgpt.com can still need a style update.
+- Embedded iframes (e.g. some canvas or preview content) get glass when they load, and toggling updates them too. A frame whose color scheme differs from the page's may still paint an opaque canvas (not observed yet).
+- No blur of what is behind the window.
+- Each launch opens ChatGPT's start page rather than the last conversation.
+
+## Requirements (special build)
+
+IDs are `CGG-xxx`; code comments and tests cite them.
+
+| ID | Requirement |
+|---|---|
+| CGG-001 | A top-level window hosts chatgpt.com in WebView2. Its client area is composed with per-pixel alpha (blur-behind with an empty region), and the WebView2 default background is transparent, so transparent page areas show the desktop. |
+| CGG-002 | Glass on: every element outside the composer and outside menus, popovers, dialogs, list boxes and tooltips gets a transparent background, no background image, no box shadow and no backdrop filter. Applied as a constructed stylesheet in `adoptedStyleSheets` in every document and frame; the page DOM is never modified. |
+| CGG-003 | Glass off: the stylesheet is removed and the page renders normally. |
+| CGG-004 | Glass toggles with Ctrl+Alt+G (default), the ⋯ menu and the tray. The state is remembered; a fresh install starts with glass on. The hotkey brings back a hidden or minimized window. |
+| CGG-005 | Ctrl+Alt+C (default) shows the window, or hides it when it is the active window. The tray icon shows it. Only this build's actions (CGG-004, CGG-005) register global hotkeys. |
+| CGG-006 | Optional text halo (default on): a text shadow whose color is the opposite brightness of each element's text color (relative color syntax), with a black fallback. |
+| CGG-007 | Background tint 0–90% black behind the page while glass is on (default 0%). |
+| CGG-008 | Page color scheme: Dark (default), System or Light, via WebView2 `PreferredColorScheme`. |
+| CGG-009 | Keep on top (default off), from the pin button, the ⋯ menu and the tray. |
+| CGG-010 | Window placement (restored bounds, maximized) and zoom persist. The first launch centers the window on its monitor at 560×780 DIP, shrunk to 90% of the work area if needed. Implausible saved bounds are ignored; off-screen bounds are pulled back by Windows. |
+| CGG-011 | Top-level navigations stay in the window when they target ChatGPT (chatgpt.com, openai.com), are redirects or script-driven, or happen while the page is not ChatGPT (mid sign-in). Otherwise a user-initiated link opens in the default browser. New windows open in the default browser except sign-in popups. Only http, https and mailto addresses are ever handed to the shell. |
+| CGG-012 | `glass.user.css` (≤ 256 KB) is appended to the glass stylesheet and reloaded live when it changes. ⋯ → Edit custom style creates it with instructions and opens it. |
+| CGG-013 | Sign-in happens in the page; the app never handles credentials. The WebView2 profile lives in the app's local data folder. |
+| CGG-014 | WebView2 failures recover: a renderer crash or hang reloads the page; a browser-process exit recreates the view; a missing runtime shows a message with a download link. |
+| CGG-015 | The build has its own data folder (`OverpaneChatGlass`) and single-instance names, so it runs alongside a full Overpane build. A second launch shows the running window. |
+| CGG-016 | The caption strip has no background. Its only buttons are pin, ⋯, minimize and hide, drawn as small black icons with no background in any state. They are visible only while the pointer is over the strip (or the ⋯ menu is open). The strip remains a drag handle while invisible. |
+
+## Verification
+
+- Automated: `dotnet test --solution Overpane.slnx` covers the link policy, the stylesheet and page script (including escaping of user CSS), default layout, settings defaults and persistence, hotkey availability, and the own-window composition helpers.
+- Verified by the user on 2026-11-02 (Windows 11 26200, 3840×2160 at 150%, WebView2 156): sign-in, reading, typing, scrolling, clicking, both hotkeys, the ⋯ menu, keep on top, move, resize, minimize, hide/show ("everything works perfectly in terms of function").
+- Verified by the agent with screenshots on the same machine: glass on/off by hotkey, typing in the composer, ⋯ → Exit with a clean watchdog shutdown and saved placement, the hover-only caption strip (CGG-016), and Settings → Hotkeys/About.
+- Not verified: Windows 10, mixed-DPI moves, WebView2 process-failure recovery (CGG-014), sign-in with Google.

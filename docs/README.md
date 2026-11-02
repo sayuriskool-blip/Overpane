@@ -15,3 +15,4 @@
 | [research/spikes.md](research/spikes.md) | Open platform questions and experiments |
 | [agent/KNOWLEDGE.md](agent/KNOWLEDGE.md) | Verified Win32/DWM/WGC gotchas |
 | [agent/WORKLOG.md](agent/WORKLOG.md) | Session-by-session history |
+| [special/chatgpt-glass.md](special/chatgpt-glass.md) | The ChatGPT Glass special build (branch `special/chatgpt-glass` only) |

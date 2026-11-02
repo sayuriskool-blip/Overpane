@@ -4,9 +4,10 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
-using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
 using Microsoft.Extensions.Logging;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
@@ -26,20 +27,22 @@ namespace Overpane.App.Features.ChatGlass;
 /// </summary>
 internal sealed partial class ChatGlassWindow : Window
 {
-    private const double IdleCaptionOpacity = 0.55;
-    private const string MaximizeGlyph = "\uE922";
-    private const string RestoreGlyph = "\uE923";
     private const string PinGlyph = "\uE718";
-    private const string PinnedGlyph = "\uE840";
+    private const string PinnedGlyph = "\uE841";
+
+    // CGG-016: how often the pointer is checked against the caption strip, and how fast its buttons fade.
+    private static readonly TimeSpan CaptionHoverPollInterval = TimeSpan.FromMilliseconds(50);
+    private static readonly Duration CaptionFadeIn = new(TimeSpan.FromMilliseconds(90));
+    private static readonly Duration CaptionFadeOut = new(TimeSpan.FromMilliseconds(220));
 
     private static readonly SolidColorBrush FrameBrush = Freeze(new SolidColorBrush(Color.FromRgb(0x1C, 0x1C, 0x1C)));
-    private static readonly SolidColorBrush GlassCaptionBrush = Freeze(new SolidColorBrush(Color.FromArgb(0x99, 0x12, 0x12, 0x12)));
     private static readonly Uri WebViewRuntimeDownload = new("https://developer.microsoft.com/microsoft-edge/webview2/");
 
     private readonly ChatGlassController _controller;
     private readonly AppPaths _paths;
     private readonly ILogger _logger;
     private readonly List<CoreWebView2Frame> _frames = [];
+    private readonly DispatcherTimer _captionHover;
     private OverpaneSettings _settings;
     private string? _userCss;
     private CoreWebView2Environment? _environment;
@@ -51,6 +54,8 @@ internal sealed partial class ChatGlassWindow : Window
     private bool _creatingWebView;
     private bool _allowClose;
     private Action? _statusAction;
+    private bool _captionShown;
+    private bool _menuOpen;
 
     public ChatGlassWindow(ChatGlassController controller, OverpaneSettings settings, string? userCss, AppPaths paths, ILogger logger)
     {
@@ -61,12 +66,33 @@ internal sealed partial class ChatGlassWindow : Window
         _logger = logger;
         InitializeComponent();
 
+        // The caption strip is a non-client drag area, where WPF gets no mouse-enter/leave events, so its hover state
+        // is polled while the window is visible (CGG-016).
+        _captionHover = new DispatcherTimer(DispatcherPriority.Input) { Interval = CaptionHoverPollInterval };
+        _captionHover.Tick += (_, _) => UpdateCaptionVisibility();
+        IsVisibleChanged += (_, _) =>
+        {
+            if (IsVisible)
+            {
+                _captionHover.Start();
+            }
+            else
+            {
+                _captionHover.Stop();
+                SetCaptionShown(false);
+            }
+        };
+
         ApplySettings(settings);
         Loaded += async (_, _) => await CreateWebViewAsync();
         StateChanged += (_, _) => UpdateMaximizedLayout();
         Activated += (_, _) => _web?.Focus();
         Closing += OnClosing;
-        Closed += (_, _) => DisposeWebView();
+        Closed += (_, _) =>
+        {
+            _captionHover.Stop();
+            DisposeWebView();
+        };
     }
 
     /// <summary>The window handle, or 0 before the window was first shown.</summary>
@@ -79,16 +105,13 @@ internal sealed partial class ChatGlassWindow : Window
         var chat = settings.ChatGlass;
 
         Topmost = chat.KeepOnTop;
-        PinButton.IsChecked = chat.KeepOnTop;
+        var pinText = chat.KeepOnTop ? "Stop keeping on top" : "Keep on top";
         PinButton.Content = chat.KeepOnTop ? PinnedGlyph : PinGlyph;
-        PinButton.ToolTip = chat.KeepOnTop ? "Stop keeping on top" : "Keep on top";
-        GlassButton.IsChecked = chat.GlassEnabled;
-        GlassButton.ToolTip = HotkeyHint(chat.GlassEnabled ? "Turn glass off" : "Turn glass on", settings.Hotkeys.ToggleGlass);
+        PinButton.ToolTip = pinText;
+        AutomationProperties.SetName(PinButton, pinText);
         CloseButton.ToolTip = HotkeyHint("Hide", settings.Hotkeys.ToggleChatGlassWindow);
 
         Backplate.Background = chat.GlassEnabled ? DimBrush(chat.BackgroundDimPercent) : FrameBrush;
-        TitleBar.Background = chat.GlassEnabled ? GlassCaptionBrush : FrameBrush;
-        UpdateCaptionOpacity();
 
         if (_web?.CoreWebView2 is { } core)
         {
@@ -147,8 +170,8 @@ internal sealed partial class ChatGlassWindow : Window
 
         if (_settings.ChatGlass.Placement is null)
         {
-            // First launch: center on the window's monitor ourselves. WPF's CenterScreen misplaces the window when the
-            // monitor is not at 100% scaling under per-monitor DPI awareness (KNOWLEDGE.md).
+            // First launch: center on the window's monitor, shrunk to fit small screens (WPF's CenterScreen does not
+            // shrink, and it would also override a restored placement, hence Manual startup location in XAML).
             if (OwnWindowComposition.TryGetWorkArea(hwnd, out var workArea, out var scale))
             {
                 OwnWindowComposition.TrySetBounds(hwnd, ChatGlassLayout.DefaultBounds(workArea, scale));
@@ -441,20 +464,43 @@ internal sealed partial class ChatGlassWindow : Window
         _controller.HideWindow();
     }
 
-    private void UpdateMaximizedLayout()
-    {
-        var maximized = WindowState == WindowState.Maximized;
+    // A maximized frameless window extends past the monitor by its resize border; keep content on-screen.
+    // (Maximize: double-click the caption strip, or Win+Up.)
+    private void UpdateMaximizedLayout() =>
+        Root.Margin = WindowState == WindowState.Maximized ? SystemParameters.WindowResizeBorderThickness : default;
 
-        // A maximized frameless window extends past the monitor by its resize border; keep content on-screen.
-        Root.Margin = maximized ? SystemParameters.WindowResizeBorderThickness : default;
-        MaximizeButton.Content = maximized ? RestoreGlyph : MaximizeGlyph;
-        var name = maximized ? "Restore" : "Maximize";
-        MaximizeButton.ToolTip = name;
-        AutomationProperties.SetName(MaximizeButton, name);
+    /// <summary>
+    /// CGG-016: shows the caption buttons while the pointer is over the caption strip (and no other window covers it),
+    /// or while the "More options" menu is open; hides them otherwise.
+    /// </summary>
+    private void UpdateCaptionVisibility()
+    {
+        var hwnd = Handle;
+        if (hwnd == 0 || PresentationSource.FromVisual(TitleBar) is null)
+        {
+            return;
+        }
+
+        var dpi = VisualTreeHelper.GetDpi(TitleBar);
+        var origin = TitleBar.PointToScreen(new Point(0, 0));
+        var strip = PixelRect.FromOriginAndSize(
+            (int)Math.Round(origin.X),
+            (int)Math.Round(origin.Y),
+            (int)Math.Round(TitleBar.ActualWidth * dpi.DpiScaleX),
+            (int)Math.Round(TitleBar.ActualHeight * dpi.DpiScaleY));
+        SetCaptionShown(_menuOpen || OwnWindowComposition.IsCursorOver(hwnd, strip));
     }
 
-    private void UpdateCaptionOpacity() =>
-        TitleBar.Opacity = _settings.ChatGlass.GlassEnabled && !TitleBar.IsMouseOver ? IdleCaptionOpacity : 1.0;
+    private void SetCaptionShown(bool shown)
+    {
+        if (shown == _captionShown)
+        {
+            return;
+        }
+
+        _captionShown = shown;
+        CaptionButtons.BeginAnimation(OpacityProperty, new DoubleAnimation(shown ? 1.0 : 0.0, shown ? CaptionFadeIn : CaptionFadeOut));
+    }
 
     private void ShowStatus(string message, string? actionText, Action? action)
     {
@@ -473,16 +519,9 @@ internal sealed partial class ChatGlassWindow : Window
 
     private void OnStatusActionClick(object sender, RoutedEventArgs e) => _statusAction?.Invoke();
 
-    private void OnTitleBarMouseChanged(object sender, MouseEventArgs e) => UpdateCaptionOpacity();
-
-    private void OnGlassButtonClick(object sender, RoutedEventArgs e) => _controller.ToggleGlass();
-
     private void OnPinButtonClick(object sender, RoutedEventArgs e) => _controller.Update(chat => chat.KeepOnTop = !chat.KeepOnTop);
 
     private void OnMinimizeClick(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
-
-    private void OnMaximizeClick(object sender, RoutedEventArgs e) =>
-        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
 
     private void OnCloseClick(object sender, RoutedEventArgs e) => _controller.HideWindow();
 
@@ -491,6 +530,8 @@ internal sealed partial class ChatGlassWindow : Window
         var menu = ChatGlassMenu.Build(_controller, _settings);
         menu.PlacementTarget = MenuButton;
         menu.Placement = PlacementMode.Bottom;
+        menu.Closed += (_, _) => _menuOpen = false;
+        _menuOpen = true;
         menu.IsOpen = true;
     }
 }

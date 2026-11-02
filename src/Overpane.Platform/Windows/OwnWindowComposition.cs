@@ -84,6 +84,21 @@ public static class OwnWindowComposition
         return true;
     }
 
+    /// <summary>
+    /// True when the mouse pointer is inside <paramref name="screenRect"/> (screen coordinates, physical pixels) and
+    /// that spot shows <paramref name="hwnd"/> or one of its child windows, i.e. no other window covers it.
+    /// </summary>
+    public static bool IsCursorOver(nint hwnd, PixelRect screenRect)
+    {
+        if (!PInvoke.GetCursorPos(out var point) || !screenRect.Contains(new PixelPoint(point.X, point.Y)))
+        {
+            return false;
+        }
+
+        var under = PInvoke.WindowFromPoint(point);
+        return !under.IsNull && PInvoke.GetAncestor(under, GET_ANCESTOR_FLAGS.GA_ROOT) == (HWND)hwnd;
+    }
+
     /// <summary>Moves and sizes a window in screen coordinates without activating it or changing its z-order.</summary>
     public static bool TrySetBounds(nint hwnd, PixelRect bounds) =>
         PInvoke.SetWindowPos(

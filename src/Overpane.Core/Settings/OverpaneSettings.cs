@@ -184,6 +184,13 @@ public sealed class HotkeySettings
     public IEnumerable<(HotkeyAction Action, KeyChord Chord)> All() =>
         HotkeyCatalog.All.Select(info => (info.Action, Get(info.Action)));
 
+    /// <summary>
+    /// The bindings of the actions this build implements (<see cref="HotkeyCatalog.Available"/>), in catalog order: the
+    /// ones that are registered, shown in Settings and checked for conflicts.
+    /// </summary>
+    public IEnumerable<(HotkeyAction Action, KeyChord Chord)> Available() =>
+        All().Where(binding => HotkeyCatalog.Available.Contains(binding.Action));
+
     /// <summary>The chord bound to <paramref name="action"/> (<see cref="KeyChord.None"/> when unbound).</summary>
     public KeyChord Get(HotkeyAction action) => action switch
     {

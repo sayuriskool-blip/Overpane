@@ -10,103 +10,78 @@
   <!-- CGG-001: no system frame; our own caption strip. GlassFrameThickness 0 because per-pixel alpha comes from
        OwnWindowComposition.EnablePerPixelAlpha (extending the frame shows the accent color on Windows 11). -->
   <WindowChrome.WindowChrome>
-    <WindowChrome CaptionHeight="34" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0"
+    <WindowChrome CaptionHeight="28" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0"
                   UseAeroCaptionButtons="False" />
   </WindowChrome.WindowChrome>
 
   <Window.Resources>
     <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
-    <SolidColorBrush x:Key="CaptionForeground" Color="#F2FFFFFF" />
-    <SolidColorBrush x:Key="CaptionHover" Color="#2EFFFFFF" />
-    <SolidColorBrush x:Key="CaptionPressed" Color="#4DFFFFFF" />
-    <SolidColorBrush x:Key="CaptionChecked" Color="#403B82F6" />
 
+    <!-- CGG-016: icon-only caption buttons, black, no background in any state; hover and press change the icon only. -->
     <Style x:Key="CaptionButton" TargetType="ButtonBase">
-      <Setter Property="Width" Value="40" />
-      <Setter Property="Height" Value="34" />
-      <Setter Property="Foreground" Value="{StaticResource CaptionForeground}" />
+      <Setter Property="Width" Value="26" />
+      <Setter Property="Height" Value="28" />
+      <Setter Property="Foreground" Value="#CC000000" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="10" />
       <Setter Property="Focusable" Value="False" />
       <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ButtonBase">
-            <Border x:Name="Chrome" Background="{TemplateBinding Background}">
+            <!-- Transparent (not null) so the whole button area is clickable, not only the glyph's ink. -->
+            <Border Background="Transparent">
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
-            <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Chrome" Property="Background" Value="{StaticResource CaptionHover}" />
-              </Trigger>
-              <Trigger Property="IsPressed" Value="True">
-                <Setter TargetName="Chrome" Property="Background" Value="{StaticResource CaptionPressed}" />
-              </Trigger>
-            </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
-    </Style>
-
-    <Style x:Key="CaptionToggle" TargetType="ToggleButton" BasedOn="{StaticResource CaptionButton}">
       <Style.Triggers>
-        <Trigger Property="IsChecked" Value="True">
-          <Setter Property="Background" Value="{StaticResource CaptionChecked}" />
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="Foreground" Value="#FF000000" />
+        </Trigger>
+        <Trigger Property="IsPressed" Value="True">
+          <Setter Property="Foreground" Value="#80000000" />
         </Trigger>
       </Style.Triggers>
     </Style>
 
     <Style x:Key="CloseButton" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="Button">
-            <Border x:Name="Chrome" Background="{TemplateBinding Background}">
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-            </Border>
-            <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Chrome" Property="Background" Value="#E81123" />
-              </Trigger>
-              <Trigger Property="IsPressed" Value="True">
-                <Setter TargetName="Chrome" Property="Background" Value="#F1707A" />
-              </Trigger>
-            </ControlTemplate.Triggers>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="Foreground" Value="#FFE81123" />
+        </Trigger>
+        <Trigger Property="IsPressed" Value="True">
+          <Setter Property="Foreground" Value="#FFF1707A" />
+        </Trigger>
+      </Style.Triggers>
     </Style>
   </Window.Resources>
 
   <Grid x:Name="Root">
     <Grid.RowDefinitions>
-      <RowDefinition Height="34" />
+      <RowDefinition Height="28" />
       <RowDefinition />
     </Grid.RowDefinitions>
 
     <!-- CGG-007: tint behind the page while glass is on; an opaque frame color while it is off. -->
-    <Border x:Name="Backplate" Grid.RowSpan="2" />
+    <Border x:Name="Backplate" Grid.Row="1" />
 
-    <Border x:Name="TitleBar" MouseEnter="OnTitleBarMouseChanged" MouseLeave="OnTitleBarMouseChanged">
-      <DockPanel>
-        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-          <ToggleButton x:Name="GlassButton" Style="{StaticResource CaptionToggle}" Width="58"
-                        FontFamily="Segoe UI" FontSize="12" Content="Glass"
-                        AutomationProperties.Name="Glass" Click="OnGlassButtonClick" />
-          <ToggleButton x:Name="PinButton" Style="{StaticResource CaptionToggle}" Content="&#xE718;"
-                        AutomationProperties.Name="Keep on top" ToolTip="Keep on top" Click="OnPinButtonClick" />
-          <Button x:Name="MenuButton" Style="{StaticResource CaptionButton}" Content="&#xE712;"
-                  AutomationProperties.Name="More options" ToolTip="More options" Click="OnMenuButtonClick" />
-          <Button x:Name="MinimizeButton" Style="{StaticResource CaptionButton}" Content="&#xE921;"
-                  AutomationProperties.Name="Minimize" ToolTip="Minimize" Click="OnMinimizeClick" />
-          <Button x:Name="MaximizeButton" Style="{StaticResource CaptionButton}" Content="&#xE922;"
-                  AutomationProperties.Name="Maximize" ToolTip="Maximize" Click="OnMaximizeClick" />
-          <Button x:Name="CloseButton" Style="{StaticResource CloseButton}" Content="&#xE8BB;"
-                  AutomationProperties.Name="Hide" Click="OnCloseClick" />
-        </StackPanel>
-        <TextBlock x:Name="CaptionText" Text="ChatGPT Glass" Margin="12,0,8,0" VerticalAlignment="Center"
-                   Foreground="{StaticResource CaptionForeground}" FontSize="12" TextTrimming="CharacterEllipsis" />
-      </DockPanel>
+    <!-- CGG-016: the caption strip has no background and its buttons appear only while the pointer is over it.
+         It stays a drag handle (WindowChrome caption) while invisible. -->
+    <Border x:Name="TitleBar" Background="Transparent">
+      <StackPanel x:Name="CaptionButtons" HorizontalAlignment="Right" Orientation="Horizontal" Margin="0,0,4,0"
+                  Opacity="0">
+        <Button x:Name="PinButton" Style="{StaticResource CaptionButton}" Content="&#xE718;"
+                AutomationProperties.Name="Keep on top" ToolTip="Keep on top" Click="OnPinButtonClick" />
+        <Button x:Name="MenuButton" Style="{StaticResource CaptionButton}" Content="&#xE712;"
+                AutomationProperties.Name="More options" ToolTip="More options" Click="OnMenuButtonClick" />
+        <Button x:Name="MinimizeButton" Style="{StaticResource CaptionButton}" Content="&#xE921;"
+                AutomationProperties.Name="Minimize" ToolTip="Minimize" Click="OnMinimizeClick" />
+        <Button x:Name="CloseButton" Style="{StaticResource CloseButton}" Content="&#xE8BB;"
+                AutomationProperties.Name="Hide" Click="OnCloseClick" />
+      </StackPanel>
     </Border>
 
     <!-- The WebView2 control is created in code so it can be recreated after a browser-process failure (CGG-014).

@@ -3,28 +3,23 @@
 > **Overwrite this file at the end of every session.** It must always describe *now*. History goes in WORKLOG.md.
 
 - **Last updated:** 2026-11-02
-- **Milestone:** M1 Platform & shell backbone is **complete** (PR #1, CI green, merged into `main`). **Next: M2 Always on Top + arrow/toolbar.**
+- **This branch:** `special/chatgpt-glass`, the **ChatGPT Glass special build**. It is never merged into `main`; for the main product's status (M2 Always on Top), see `docs/agent/STATUS.md` on `main`.
+- **What it is:** docs/special/chatgpt-glass.md (usage, data folders, limits, requirements CGG-001…016).
 - **Local toolchain:** .NET SDK 10.0.403 in `%LOCALAPPDATA%\Microsoft\dotnet`. Set `DOTNET_ROOT` and `PATH` to it before building.
 
 ## Now
-- **Tests:** 230 (229 pass; 1 foreground test skips under the Windows foreground lock). The Release build has zero warnings.
-- **Working:** settings service (live apply), rolling logs, crash handler, launch modes, single instance, window journal + `WindowMutator` + startup replay + watchdog + `--restore-all`, window tracker + eligibility, hotkey service, Settings window (General / Hotkeys / About), tray menu skeleton.
-- **Verified in the real app (portable mode):**
-  - startup and logging;
-  - the watchdog spawns, and after a forced kill it detects the crash and replays the journal;
-  - foreground events are logged with eligibility;
-  - the second launch opens Settings;
-  - hotkey conflicts are reported.
+- **Working and in daily use by the user:** WebView2 window on chatgpt.com, glass on/off (Ctrl+Alt+G), show/hide (Ctrl+Alt+C), ⋯ menu (tint, halo, page theme, keep on top, reload, home, open in browser, custom style, Settings, Exit), tray, persisted placement and zoom, link policy, hover-only caption strip.
+- **Tests:** 306 (305 pass; 1 foreground test skips under the Windows foreground lock). The Release build has zero warnings.
+- **Installed copy:** `%LOCALAPPDATA%\Programs\ChatGPT Glass\Overpane.exe`, published by `scripts/publish-chatgpt-glass.ps1`. To update it: Exit the app, then rerun the script.
 
 ## Next (in order)
-1. M2: SPIKE-07 (border z-order strategy). Record the result in `docs/research/spikes.md` and KNOWLEDGE.
-2. M2: AOT-001…004 (toggle, hotkey Alt+Z, disable-all) through `IWindowMutator`. Async topmost must stay re-asserted after style writes (see KNOWLEDGE.md).
-3. M2: highlight border overlay AOT-010…016, then disable-when-maximized AOT-020/021 and the topmost watchdog AOT-030.
-4. M2: arrow + toolbar SHELL-010/011/020…024, then the Toolbar and Always on Top settings pages.
+1. The user's next round of cosmetic changes (they asked for the caption change first and will send more).
+2. Optional: reopen the last ChatGPT conversation on launch instead of the start page.
 
 ## Blockers / open questions for the user
-- WindowTop and the NVIDIA Overlay hold Alt+Z and Alt+1 on this PC, so those defaults show "in use by another app". Quit WindowTop before manual testing.
+- None.
 
 ## Verification state
-- Verified by the user on 2026-11-02: tray icon, left-click opens Settings, menu, Exit. The watchdog logged "exited cleanly" and the marker was written.
-- Not verified: cloak events, elevated windows, mixed DPI, the light theme of the Settings window, Windows 10.
+- Verified by the user on 2026-11-02: everything functional (sign-in, reading, typing, scrolling, hotkeys, menu, window handling).
+- Verified by the agent with screenshots: hover-only caption strip (CGG-016), Settings → Hotkeys, clean Exit.
+- Not verified: Windows 10, mixed-DPI moves, WebView2 process-failure recovery (CGG-014), Google sign-in.
