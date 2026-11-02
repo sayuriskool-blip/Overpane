@@ -1,0 +1,23 @@
+name: Task
+description: Implementation work for one or more spec requirements
+labels: [task]
+body:
+  - type: input
+    id: requirements
+    attributes:
+      label: Requirement ID(s)
+      description: e.g. AOT-010, AOT-011 (see docs/spec)
+    validations:
+      required: true
+  - type: dropdown
+    id: milestone
+    attributes:
+      label: Milestone
+      options: [M1 Platform & shell, M2 Always on Top, M3 PiP & Crop, M4 Glass, M5 Elevation & polish, M6 Hardening & release]
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Dependencies (spikes, ADRs), open questions, acceptance tests to run

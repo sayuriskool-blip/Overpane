@@ -1,0 +1,19 @@
+<Project>
+  <!-- Shared build settings for every project. See AGENTS.md §5 for the rules these enforce. -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Vulnerability advisories should be visible but must not break unrelated builds. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+
+    <Product>Overpane</Product>
+    <Company>Overpane</Company>
+    <Copyright>Copyright © 2026</Copyright>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,31 @@
+// CsWin32 API list. Add the exact Win32 API/constant/struct names needed; CsWin32 generates the P/Invokes.
+// Keep grouped by area. See https://github.com/microsoft/CsWin32
+
+// --- Window state & z-order (SHELL-001, AOT-002, PIP-005)
+GetForegroundWindow
+IsWindow
+IsWindowVisible
+IsIconic
+IsZoomed
+GetWindowRect
+GetWindowThreadProcessId
+SetWindowPos
+
+// --- DWM (AOT-010, AOT-012, PIP-002)
+DwmGetWindowAttribute
+DwmSetWindowAttribute
+DwmRegisterThumbnail
+DwmUnregisterThumbnail
+DwmUpdateThumbnailProperties
+DwmQueryThumbnailSourceSize
+
+// --- Events & hotkeys (SHELL-003, SHELL-030)
+SetWinEventHook
+UnhookWinEvent
+RegisterHotKey
+UnregisterHotKey
+
+// --- Overlays (AOT-013, GLASS-010)
+SetLayeredWindowAttributes
+UpdateLayeredWindow
+SetWindowDisplayAffinity
