@@ -29,6 +29,9 @@ public sealed class OverpaneSettings
 
     public GlassSettings Glass { get; set; } = new();
 
+    /// <summary>The ChatGPT Glass window (special build, docs/special/chatgpt-glass.md).</summary>
+    public ChatGlassSettings ChatGlass { get; set; } = new();
+
     /// <summary>Fields written by newer builds are preserved on save (SHELL-072).</summary>
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? AdditionalData { get; set; }
@@ -42,12 +45,14 @@ public sealed class OverpaneSettings
         AlwaysOnTop ??= new();
         Pip ??= new();
         Glass ??= new();
+        ChatGlass ??= new();
 
         General.Normalize();
         Toolbar.Normalize();
         AlwaysOnTop.Normalize();
         Pip.Normalize();
         Glass.Normalize();
+        ChatGlass.Normalize();
     }
 }
 
@@ -145,6 +150,8 @@ public sealed class HotkeySettings
     private const int VkZ = 0x5A;
     private const int VkQ = 0x51;
     private const int Vk1 = 0x31;
+    private const int VkC = 0x43;
+    private const int VkG = 0x47;
 
     public KeyChord ToggleAlwaysOnTop { get; set; } = new(HotkeyModifiers.Alt, VkZ); // AOT-001
 
@@ -162,7 +169,11 @@ public sealed class HotkeySettings
 
     public KeyChord MinimizeActivePip { get; set; } // PIP-070
 
-    public KeyChord ToggleGlass { get; set; } // GLASS-001
+    // CGG-004: the ChatGPT Glass build binds Glass by default (GLASS-001 leaves it unbound in the full product).
+    // Ctrl+Alt+G was free on the development PC, where WindowTop and the NVIDIA overlay hold Alt+Z and Alt+1.
+    public KeyChord ToggleGlass { get; set; } = new(HotkeyModifiers.Control | HotkeyModifiers.Alt, VkG);
+
+    public KeyChord ToggleChatGlassWindow { get; set; } = new(HotkeyModifiers.Control | HotkeyModifiers.Alt, VkC); // CGG-005
 
     public KeyChord TemporarilyDisableToolbar { get; set; } // SHELL-026
 
@@ -185,6 +196,7 @@ public sealed class HotkeySettings
         HotkeyAction.MinimizeAllPips => MinimizeAllPips,
         HotkeyAction.MinimizeActivePip => MinimizeActivePip,
         HotkeyAction.ToggleGlass => ToggleGlass,
+        HotkeyAction.ToggleChatGlassWindow => ToggleChatGlassWindow,
         HotkeyAction.TemporarilyDisableToolbar => TemporarilyDisableToolbar,
         _ => throw new ArgumentOutOfRangeException(nameof(action), action, "Unknown hotkey action."),
     };
@@ -203,6 +215,7 @@ public sealed class HotkeySettings
             case HotkeyAction.MinimizeAllPips: MinimizeAllPips = chord; break;
             case HotkeyAction.MinimizeActivePip: MinimizeActivePip = chord; break;
             case HotkeyAction.ToggleGlass: ToggleGlass = chord; break;
+            case HotkeyAction.ToggleChatGlassWindow: ToggleChatGlassWindow = chord; break;
             case HotkeyAction.TemporarilyDisableToolbar: TemporarilyDisableToolbar = chord; break;
             default: throw new ArgumentOutOfRangeException(nameof(action), action, "Unknown hotkey action.");
         }

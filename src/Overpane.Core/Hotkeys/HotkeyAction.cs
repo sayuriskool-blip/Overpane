@@ -32,6 +32,9 @@ public enum HotkeyAction
 
     /// <summary>Hide the title-bar arrow until pressed again (SHELL-026).</summary>
     TemporarilyDisableToolbar,
+
+    /// <summary>Show or hide the ChatGPT Glass window (CGG-005, special build).</summary>
+    ToggleChatGlassWindow,
 }
 
 /// <summary>Feature group a hotkey belongs to; the Hotkeys settings page is grouped by these (SHELL-032).</summary>
@@ -82,11 +85,20 @@ public static class HotkeyCatalog
             "Minimize active PiP view", "Send the active PiP view to the taskbar."),
 
         new(HotkeyAction.ToggleGlass, HotkeyGroup.Glass,
-            "Toggle Glass Mode", "Make the active window's background see-through while keeping text readable."),
+            "Toggle Glass Mode", "Make the ChatGPT window's background see-through while keeping text readable."),
+        new(HotkeyAction.ToggleChatGlassWindow, HotkeyGroup.Glass,
+            "Show or hide ChatGPT Glass", "Bring the ChatGPT Glass window forward, or hide it when it is already in front."),
 
         new(HotkeyAction.TemporarilyDisableToolbar, HotkeyGroup.Toolbar,
             "Hide the toolbar arrow", "Hide the title-bar arrow until you press this shortcut again."),
     ];
+
+    /// <summary>
+    /// Actions this build implements. Only these are registered and listed in Settings, so unimplemented features never
+    /// claim a global shortcut that other apps need (special build: ChatGPT Glass only).
+    /// </summary>
+    public static IReadOnlySet<HotkeyAction> Available { get; } =
+        new HashSet<HotkeyAction> { HotkeyAction.ToggleGlass, HotkeyAction.ToggleChatGlassWindow };
 
     /// <summary>Metadata for <paramref name="action"/>.</summary>
     public static HotkeyActionInfo Get(HotkeyAction action) =>

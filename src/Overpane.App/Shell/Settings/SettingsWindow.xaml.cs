@@ -32,7 +32,7 @@ internal sealed partial class SettingsWindow : Window
             _ => PlaceholderPage.For(page),
         };
 
-        foreach (var page in Enum.GetValues<SettingsPage>())
+        foreach (var page in SettingsPages.InThisBuild)
         {
             Navigation.Items.Add(CreateNavigationItem(page));
         }
@@ -41,7 +41,8 @@ internal sealed partial class SettingsWindow : Window
     }
 
     /// <summary>Selects <paramref name="page"/> in the navigation.</summary>
-    public void ShowPage(SettingsPage page) => Navigation.SelectedIndex = (int)page;
+    public void ShowPage(SettingsPage page) =>
+        Navigation.SelectedItem = Navigation.Items.OfType<ListBoxItem>().FirstOrDefault(item => item.Tag is SettingsPage tag && tag == page);
 
     private static ListBoxItem CreateNavigationItem(SettingsPage page)
     {
@@ -91,6 +92,12 @@ internal enum SettingsPage
 /// <summary>Titles and icons for <see cref="SettingsPage"/>.</summary>
 internal static class SettingsPages
 {
+    /// <summary>
+    /// Pages this build shows. The ChatGPT Glass build has hotkeys and About; its window settings are in the window's
+    /// own menu (docs/special/chatgpt-glass.md).
+    /// </summary>
+    public static IReadOnlyList<SettingsPage> InThisBuild { get; } = [SettingsPage.Hotkeys, SettingsPage.About];
+
     public static (string Title, string Glyph) Describe(SettingsPage page) => page switch
     {
         SettingsPage.General => ("General", ""),

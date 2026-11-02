@@ -62,6 +62,24 @@ public sealed class HotkeyCatalogTests
         Assert.Equal("Alt + Z", all[HotkeyAction.ToggleAlwaysOnTop].ToString());
         Assert.Equal("Alt + Q", all[HotkeyAction.TogglePip].ToString());
         Assert.Equal("Alt + 1", all[HotkeyAction.ToggleInteract].ToString());
-        Assert.True(all[HotkeyAction.ToggleGlass].IsNone);
+        Assert.Equal("Ctrl + Alt + G", all[HotkeyAction.ToggleGlass].ToString());
+        Assert.Equal("Ctrl + Alt + C", all[HotkeyAction.ToggleChatGlassWindow].ToString());
+    }
+
+    [Fact]
+    public void This_build_registers_only_the_ChatGlass_actions_CGG_004_005()
+    {
+        Assert.Equal(
+            new[] { HotkeyAction.ToggleGlass, HotkeyAction.ToggleChatGlassWindow }.Order(),
+            HotkeyCatalog.Available.Order());
+        Assert.All(HotkeyCatalog.Available, action => Assert.Contains(HotkeyCatalog.All, info => info.Action == action));
+    }
+
+    [Fact]
+    public void Every_available_action_is_bound_by_default()
+    {
+        var defaults = new HotkeySettings();
+
+        Assert.All(HotkeyCatalog.Available, action => Assert.True(defaults.Get(action).IsValidGlobalHotkey));
     }
 }

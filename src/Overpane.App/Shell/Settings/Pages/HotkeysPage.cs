@@ -42,7 +42,7 @@ internal sealed class HotkeysPage : UserControl
             Margin = new Thickness(0, 0, 0, 4),
         });
 
-        foreach (var group in HotkeyCatalog.All.GroupBy(info => info.Group))
+        foreach (var group in HotkeyCatalog.All.Where(info => HotkeyCatalog.Available.Contains(info.Action)).GroupBy(info => info.Group))
         {
             panel.Children.Add(new TextBlock { Text = HotkeyCatalog.GroupTitle(group.Key), Style = (Style)Resources["SectionHeader"] });
             foreach (var info in group)

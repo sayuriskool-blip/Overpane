@@ -1,29 +1,34 @@
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 using H.NotifyIcon;
 using H.NotifyIcon.Core;
+using Overpane.Core.Hotkeys;
+using Overpane.Core.Settings;
 
 namespace Overpane.App.Shell;
 
-/// <summary>Tray icon and its menu (SHELL-040).</summary>
+/// <summary>
+/// Tray icon and its menu (SHELL-040). The ChatGPT Glass build shows only its own commands: show the window, glass,
+/// keep on top, Settings and Exit (CGG-004, CGG-005, CGG-009).
+/// </summary>
 internal sealed class TrayController(AppHost host) : IDisposable
 {
     private TaskbarIcon? _icon;
-
-    /// <summary>"Minimize all PiPs" (PIP-074); enabled once PiP exists (M3).</summary>
-    public MenuItem MinimizeAllPipsItem { get; } = new() { Header = "Minimize all PiPs", IsEnabled = false };
-
-    /// <summary>"Minimize &amp; close all PiPs" (PIP-075); enabled once PiP exists (M3).</summary>
-    public MenuItem MinimizeAndCloseAllPipsItem { get; } = new() { Header = "Minimize & close all PiPs", IsEnabled = false };
-
-    /// <summary>"Disable Always on Top for all windows" (AOT-004); enabled in M2.</summary>
-    public MenuItem DisableAllAlwaysOnTopItem { get; } = new() { Header = "Disable Always on Top for all windows", IsEnabled = false };
-
-    /// <summary>"Pause toolbar" (SHELL-026); enabled in M2.</summary>
-    public MenuItem PauseToolbarItem { get; } = new() { Header = "Pause toolbar", IsCheckable = true, IsEnabled = false };
+    private MenuItem? _glassItem;
+    private MenuItem? _keepOnTopItem;
 
     public void Show()
     {
+        var showItem = new MenuItem { Header = "Show ChatGPT Glass", FontWeight = FontWeights.SemiBold };
+        showItem.Click += (_, _) => host.ChatGlass.ShowWindow();
+
+        _glassItem = new MenuItem { Header = "Glass" };
+        _glassItem.Click += (_, _) => host.ChatGlass.ToggleGlass();
+
+        _keepOnTopItem = new MenuItem { Header = "Keep on top" };
+        _keepOnTopItem.Click += (_, _) => host.ChatGlass.Update(chat => chat.KeepOnTop = !chat.KeepOnTop);
+
         var settingsItem = new MenuItem { Header = "Settings" };
         settingsItem.Click += (_, _) => host.ShowSettings();
 
@@ -31,25 +36,24 @@ internal sealed class TrayController(AppHost host) : IDisposable
         exitItem.Click += (_, _) => host.Exit();
 
         var menu = new ContextMenu();
+        menu.Items.Add(showItem);
+        menu.Items.Add(_glassItem);
+        menu.Items.Add(_keepOnTopItem);
+        menu.Items.Add(new Separator());
         menu.Items.Add(settingsItem);
-        menu.Items.Add(new Separator());
-        menu.Items.Add(MinimizeAllPipsItem);
-        menu.Items.Add(MinimizeAndCloseAllPipsItem);
-        menu.Items.Add(DisableAllAlwaysOnTopItem);
-        menu.Items.Add(new Separator());
-        menu.Items.Add(PauseToolbarItem);
-        menu.Items.Add(new Separator());
         menu.Items.Add(exitItem);
+        menu.Opened += (_, _) => Refresh(host.Settings.Current);
 
         _icon = new TaskbarIcon
         {
-            ToolTipText = "Overpane",
+            ToolTipText = "ChatGPT Glass",
             IconSource = new BitmapImage(new Uri("pack://application:,,,/Assets/overpane.ico", UriKind.Absolute)),
             ContextMenu = menu,
             NoLeftClickDelay = true,
         };
-        _icon.TrayLeftMouseUp += (_, _) => host.ShowSettings();
+        _icon.TrayLeftMouseUp += (_, _) => host.ChatGlass.ShowWindow();
         _icon.ForceCreate();
+        Refresh(host.Settings.Current);
     }
 
     /// <summary>Non-modal balloon/toast from the tray icon.</summary>
@@ -61,4 +65,18 @@ internal sealed class TrayController(AppHost host) : IDisposable
         _icon?.Dispose();
         _icon = null;
     }
+
+    private void Refresh(OverpaneSettings settings)
+    {
+        if (_glassItem is null || _keepOnTopItem is null)
+        {
+            return;
+        }
+
+        _glassItem.IsChecked = settings.ChatGlass.GlassEnabled;
+        _glassItem.InputGestureText = Gesture(settings.Hotkeys.ToggleGlass);
+        _keepOnTopItem.IsChecked = settings.ChatGlass.KeepOnTop;
+    }
+
+    private static string Gesture(KeyChord chord) => chord.IsNone ? string.Empty : chord.ToString();
 }

@@ -25,9 +25,57 @@ public sealed class SettingsDefaultsTests
         Assert.True(hotkeys.ChooseCropRegion.IsNone);
         Assert.True(hotkeys.MinimizeAllPips.IsNone);
         Assert.True(hotkeys.MinimizeActivePip.IsNone);
-        Assert.True(hotkeys.ToggleGlass.IsNone);
         Assert.True(hotkeys.TemporarilyDisableToolbar.IsNone);
     }
+
+    [Fact]
+    public void ChatGlass_hotkey_defaults_match_CGG_004_005()
+    {
+        var hotkeys = _defaults.Hotkeys;
+
+        Assert.Equal("Ctrl + Alt + G", hotkeys.ToggleGlass.ToString());
+        Assert.Equal("Ctrl + Alt + C", hotkeys.ToggleChatGlassWindow.ToString());
+    }
+
+    [Fact]
+    public void ChatGlass_defaults_match_CGG_004_to_010()
+    {
+        var chat = _defaults.ChatGlass;
+
+        Assert.True(chat.GlassEnabled);
+        Assert.Equal(0, chat.BackgroundDimPercent);
+        Assert.True(chat.TextHalo);
+        Assert.Equal(ChatGlassTheme.Dark, chat.Theme);
+        Assert.False(chat.KeepOnTop);
+        Assert.Equal(100, chat.ZoomPercent);
+        Assert.Null(chat.Placement);
+    }
+
+    [Fact]
+    public void ChatGlass_values_are_clamped_on_load_CGG_007_010()
+    {
+        var settings = new OverpaneSettings();
+        settings.ChatGlass.BackgroundDimPercent = 250;
+        settings.ChatGlass.ZoomPercent = 5;
+        settings.ChatGlass.Theme = (ChatGlassTheme)42;
+        settings.ChatGlass.Placement = new ChatGlassPlacement { Left = 10, Top = 10, Width = 50, Height = 900 };
+
+        settings.Normalize();
+
+        Assert.Equal(ChatGlassSettings.MaxBackgroundDimPercent, settings.ChatGlass.BackgroundDimPercent);
+        Assert.Equal(ChatGlassSettings.MinZoomPercent, settings.ChatGlass.ZoomPercent);
+        Assert.Equal(ChatGlassTheme.Dark, settings.ChatGlass.Theme);
+        Assert.Null(settings.ChatGlass.Placement); // too narrow to be a real window
+    }
+
+    [Theory]
+    [InlineData(-2000, 100, 800, 900, true)] // a monitor left of the primary
+    [InlineData(100, 100, 200, 200, true)]
+    [InlineData(100, 100, 199, 900, false)]
+    [InlineData(100, 100, 900, 40000, false)]
+    [InlineData(int.MinValue, 100, 900, 900, false)]
+    public void Placement_plausibility_CGG_010(int left, int top, int width, int height, bool plausible) =>
+        Assert.Equal(plausible, new ChatGlassPlacement { Left = left, Top = top, Width = width, Height = height }.IsPlausible);
 
     [Fact]
     public void Bound_default_hotkeys_are_registrable_and_distinct()

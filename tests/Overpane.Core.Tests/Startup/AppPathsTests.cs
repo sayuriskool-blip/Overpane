@@ -13,9 +13,11 @@ public sealed class AppPathsTests
 
         var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
         var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        Assert.Equal(Path.Combine(appData, "Overpane", "settings.json"), paths.SettingsFile);
-        Assert.Equal(Path.Combine(localAppData, "Overpane", "journal.json"), paths.JournalFile);
-        Assert.Equal(Path.Combine(localAppData, "Overpane", "logs"), paths.LogDirectory);
+        Assert.Equal(Path.Combine(appData, "OverpaneChatGlass", "settings.json"), paths.SettingsFile);
+        Assert.Equal(Path.Combine(localAppData, "OverpaneChatGlass", "journal.json"), paths.JournalFile);
+        Assert.Equal(Path.Combine(localAppData, "OverpaneChatGlass", "logs"), paths.LogDirectory);
+        Assert.Equal(Path.Combine(localAppData, "OverpaneChatGlass", "WebView2"), paths.WebViewDataDirectory);
+        Assert.Equal(Path.Combine(appData, "OverpaneChatGlass", "glass.user.css"), paths.UserStyleSheetFile);
     }
 
     [Fact]
@@ -30,5 +32,7 @@ public sealed class AppPathsTests
         Assert.Equal(exeDir.Combine("data", "journal.json"), paths.JournalFile);
         Assert.Equal(exeDir.Combine("data", "crash"), paths.CrashReportDirectory);
         Assert.Equal(exeDir.Combine("data", "clean-shutdown"), paths.CleanShutdownMarkerFile);
+        Assert.Equal(exeDir.Combine("data", "WebView2"), paths.WebViewDataDirectory);
+        Assert.Equal(exeDir.Combine("data", "glass.user.css"), paths.UserStyleSheetFile);
     }
 }

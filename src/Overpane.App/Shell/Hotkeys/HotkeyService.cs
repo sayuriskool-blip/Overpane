@@ -179,7 +179,8 @@ internal sealed class HotkeyService(SettingsService settings, ILogger<HotkeyServ
             return;
         }
 
-        var desired = settings.Current.Hotkeys.All().ToList();
+        // Actions this build does not implement never claim a chord other apps may need.
+        var desired = settings.Current.Hotkeys.All().Where(binding => HotkeyCatalog.Available.Contains(binding.Action)).ToList();
 
         // Release registrations whose chord changed or was cleared.
         foreach (var (action, chord) in desired)

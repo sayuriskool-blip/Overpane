@@ -31,7 +31,11 @@ public sealed class SettingsStoreTests : IDisposable
     {
         var store = new SettingsStore(SettingsPath);
         var settings = new OverpaneSettings();
-        settings.Hotkeys.ToggleGlass = KeyChord.Parse("Ctrl + Alt + G");
+        settings.Hotkeys.ToggleGlass = KeyChord.Parse("Ctrl + Alt + Shift + G");
+        settings.ChatGlass.GlassEnabled = false;
+        settings.ChatGlass.BackgroundDimPercent = 30;
+        settings.ChatGlass.Theme = ChatGlassTheme.Light;
+        settings.ChatGlass.Placement = new ChatGlassPlacement { Left = -1800, Top = 40, Width = 900, Height = 1200, Maximized = true };
         settings.Pip.CropMode = CropVisibilityMode.AdditionalPipView;
         settings.Glass.BlurLevel = 4;
         settings.General.ExclusionList.Add("obs64");
@@ -40,7 +44,12 @@ public sealed class SettingsStoreTests : IDisposable
         var result = store.Load();
 
         Assert.Equal(SettingsLoadStatus.Loaded, result.Status);
-        Assert.Equal("Ctrl + Alt + G", result.Settings.Hotkeys.ToggleGlass.ToString());
+        Assert.Equal("Ctrl + Alt + Shift + G", result.Settings.Hotkeys.ToggleGlass.ToString());
+        Assert.False(result.Settings.ChatGlass.GlassEnabled);
+        Assert.Equal(30, result.Settings.ChatGlass.BackgroundDimPercent);
+        Assert.Equal(ChatGlassTheme.Light, result.Settings.ChatGlass.Theme);
+        var placement = Assert.IsType<ChatGlassPlacement>(result.Settings.ChatGlass.Placement);
+        Assert.Equal((-1800, 40, 900, 1200, true), (placement.Left, placement.Top, placement.Width, placement.Height, placement.Maximized));
         Assert.Equal(CropVisibilityMode.AdditionalPipView, result.Settings.Pip.CropMode);
         Assert.Equal(4, result.Settings.Glass.BlurLevel);
         Assert.Equal("obs64", Assert.Single(result.Settings.General.ExclusionList));

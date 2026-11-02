@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using Microsoft.Extensions.Logging;
 using Overpane.App.Diagnostics;
+using Overpane.App.Features.ChatGlass;
 using Overpane.App.Recovery;
 using Overpane.App.Shell;
 using Overpane.App.Shell.Hotkeys;
@@ -55,6 +56,7 @@ internal sealed class AppHost : IDisposable
         _hotkeys = new HotkeyService(Settings, LoggerFactory.CreateLogger<HotkeyService>());
         _settingsWindow = new SettingsWindowHost(Settings, _hotkeys, paths);
         _tray = new TrayController(this);
+        ChatGlass = new ChatGlassController(this);
     }
 
     public AppPaths Paths { get; }
@@ -71,6 +73,9 @@ internal sealed class AppHost : IDisposable
 
     /// <summary>Global hotkeys from settings; features subscribe to <see cref="HotkeyService.HotkeyPressed"/> (SHELL-030).</summary>
     public HotkeyService Hotkeys => _hotkeys;
+
+    /// <summary>The ChatGPT Glass window (special build, docs/special/chatgpt-glass.md).</summary>
+    public ChatGlassController ChatGlass { get; }
 
     public static string Version =>
         typeof(AppHost).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0";
@@ -96,6 +101,7 @@ internal sealed class AppHost : IDisposable
         _hotkeys.Start();
 
         _tray.Show();
+        ChatGlass.Start();
 
         if (replay.Reverted > 0)
         {
@@ -118,6 +124,9 @@ internal sealed class AppHost : IDisposable
         _logger.LogInformation("Settings window requested");
         _settingsWindow.Show();
     }
+
+    /// <summary>Non-modal notification from the tray icon.</summary>
+    public void ShowNotification(string title, string message) => _tray.ShowNotification(title, message);
 
     /// <summary>Evaluates SHELL-001/002/050 eligibility with the live settings.</summary>
     public bool IsEligible(nint hwnd) =>
@@ -143,6 +152,7 @@ internal sealed class AppHost : IDisposable
 
         _exitRequested = true;
         _logger.LogInformation("Exit requested ({Reason}); restoring all targets", reason);
+        ChatGlass.SavePlacement();
         RestoreAllTargets();
     }
 
@@ -173,6 +183,7 @@ internal sealed class AppHost : IDisposable
     public void Dispose()
     {
         ExitRequested("dispose");
+        ChatGlass.Dispose();
         _settingsWindow.Close();
         _hotkeys.Dispose();
         _tracker.WindowEvent -= OnWindowEvent;

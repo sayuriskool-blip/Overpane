@@ -2,12 +2,13 @@ namespace Overpane.App.Shell;
 
 /// <summary>
 /// Single-instance guard (SHELL-085). The first instance owns a named mutex and listens on a named event;
-/// later launches set the event (asking it to open Settings) and exit.
+/// later launches set the event (asking it to show the ChatGPT Glass window) and exit. The names are specific to the
+/// ChatGPT Glass build so it can run alongside a full Overpane build (CGG-015).
 /// </summary>
 internal sealed class SingleInstance : IDisposable
 {
-    private const string MutexName = @"Local\Overpane.SingleInstance";
-    private const string ShowSettingsEventName = @"Local\Overpane.ShowSettings";
+    private const string MutexName = @"Local\OverpaneChatGlass.SingleInstance";
+    private const string ShowSettingsEventName = @"Local\OverpaneChatGlass.Show";
 
     private readonly Mutex _mutex;
     private readonly EventWaitHandle _showSettingsEvent;
@@ -33,7 +34,7 @@ internal sealed class SingleInstance : IDisposable
         return new SingleInstance(mutex, showSettings);
     }
 
-    /// <summary>Asks the running instance to open its Settings window.</summary>
+    /// <summary>Asks the running instance to show its ChatGPT Glass window.</summary>
     public static void SignalRunningInstance()
     {
         if (EventWaitHandle.TryOpenExisting(ShowSettingsEventName, out var handle))

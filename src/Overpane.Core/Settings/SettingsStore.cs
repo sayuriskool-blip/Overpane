@@ -36,9 +36,9 @@ public sealed class SettingsStore(string filePath)
     /// <summary>Absolute path of the settings file.</summary>
     public string FilePath { get; } = Path.GetFullPath(filePath);
 
-    /// <summary>Default location: <c>%APPDATA%\Overpane\settings.json</c>.</summary>
+    /// <summary>Default location: <c>%APPDATA%\OverpaneChatGlass\settings.json</c>.</summary>
     public static string DefaultFilePath =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Overpane", FileName);
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), Startup.AppPaths.AppFolderName, FileName);
 
     /// <summary>Loads settings, falling back to defaults when the file is missing or corrupt.</summary>
     public SettingsLoadResult Load()

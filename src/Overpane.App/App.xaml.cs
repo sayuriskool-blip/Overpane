@@ -20,7 +20,7 @@ public partial class App : Application
         _singleInstance = SingleInstance.TryAcquire();
         if (_singleInstance is null)
         {
-            // SHELL-085: a second launch asks the running instance to open Settings, then exits.
+            // SHELL-085: a second launch asks the running instance to show its window, then exits.
             SingleInstance.SignalRunningInstance();
             Shutdown();
             return;
@@ -28,7 +28,7 @@ public partial class App : Application
 
         _host = new AppHost(this, Paths);
         _host.Start();
-        _singleInstance.ListenForSignals(() => Dispatcher.BeginInvoke(() => _host?.ShowSettings()));
+        _singleInstance.ListenForSignals(() => Dispatcher.BeginInvoke(() => _host?.ChatGlass.ShowWindow()));
     }
 
     protected override void OnSessionEnding(SessionEndingCancelEventArgs e)

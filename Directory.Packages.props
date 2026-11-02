@@ -15,6 +15,8 @@
 
   <ItemGroup Label="UI">
     <PackageVersion Include="H.NotifyIcon.Wpf" Version="2.4.1" />
+    <!-- ChatGPT Glass window (CGG-001). -->
+    <PackageVersion Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
   </ItemGroup>
 
   <ItemGroup Label="Rendering (Glass, M4)">

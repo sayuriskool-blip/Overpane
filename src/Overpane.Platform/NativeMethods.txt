@@ -61,3 +61,14 @@ HWND_NOTOPMOST
 WINDOW_EX_STYLE
 ITaskbarList
 TaskbarList
+
+// --- Own-window transparency (CGG-001): DWM honors per-pixel alpha after blur-behind with an empty region
+DwmEnableBlurBehindWindow
+DWM_BLURBEHIND
+DWM_BB_ENABLE
+DWM_BB_BLURREGION
+CreateRectRgn
+DeleteObject
+MonitorFromWindow
+GetMonitorInfo
+MONITORINFO
