@@ -13,6 +13,21 @@
 > - Follow-ups: …
 > ```
 
+## 2026-11-02 — Future feature captured: Workspaces; open-source reuse rule
+**Agent:** Claude Code (Opus 5.5) · **Branch:** `docs/workspaces-idea`
+
+- **Done:**
+  - Recorded the owner's idea as a draft spec, [`spec/05-workspaces.md`](../spec/05-workspaces.md) (WKS-001…008). It saves, restores and transfers windows, positions and browser tabs between the laptop and the desktop.
+  - The spec includes open questions for the owner and technical notes on reading browser tabs and on PowerToys Workspaces as a reuse candidate.
+  - Added it to the ROADMAP under "Later", and to the AGENTS.md §1 and 00-overview scope notes.
+- **Decisions:**
+  - Workspaces is future work outside the parity scope. Nothing starts until the owner asks.
+  - New standing instruction from the owner, in AGENTS.md §5 and the owner's global instructions: before building anything bigger than a small job, research open-source code that does it well, and use or adapt it when that saves time without lowering quality. Check licenses: permissive is fine; ask before copyleft.
+- **Also current:**
+  - `special/chatgpt-glass` holds the separate RRStudio build (WebView2 ChatGPT window), released as v1.0.0 in the private `RRStudio` repo. It never merges into `main`.
+  - M2 is paused at the owner's request.
+- **IDs:** WKS-001…008 (new).
+
 ## 2026-11-02 — M1 closed
 **Agent:** Claude Code (Opus 5.5) · **PR:** #1 merged into `main`
 

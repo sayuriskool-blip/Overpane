@@ -78,3 +78,7 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `(P1)`/`(P2)` priority 
 - [ ] Packaging: portable zip + installer (decide via ADR)
 - [ ] Full parity review against `research/reference-behavior.md`, fixing every gap or recording it as a deliberate deviation
 - [ ] v1.0.0 release notes
+
+## Later — owner's ideas (not scheduled)
+Not part of v1.0 parity. Don't start any of these until the owner asks.
+- [ ] Workspaces: save, restore and transfer windows, positions and browser tabs between the laptop and the desktop (WKS-001…008, [`spec/05-workspaces.md`](spec/05-workspaces.md)). Answer the spec's open questions with the owner first, and evaluate PowerToys Workspaces (MIT) for reuse.

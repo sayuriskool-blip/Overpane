@@ -16,6 +16,9 @@ The shared shell is in [docs/spec/01-shell.md](docs/spec/01-shell.md): arrow/too
 
 **Scope is fixed to these three features.** Do not add Anchors, the Opacity feature, Dark Mode, licensing, or anything else unless the user explicitly asks. Record any scope change in a spec and in `docs/agent/WORKLOG.md`.
 
+**Captured future work** (owner's ideas, not scheduled; don't start without the owner's go-ahead):
+- Workspaces: save, restore and transfer windows and browser tabs between the owner's laptop and desktop. See [docs/spec/05-workspaces.md](docs/spec/05-workspaces.md).
+
 **Clean-room rule.** We match *behavior*, using public descriptions only (see `docs/research/reference-behavior.md`).
 - Never copy WindowTop's code, binaries, icons, images or prose.
 - Never use its name or branding in the product.
@@ -66,6 +69,10 @@ dotnet run --project src/Overpane.App
 
 Read [`docs/architecture.md`](docs/architecture.md) for the full layout.
 
+- **Reuse open source first** (owner's standing instruction). Before building a component that is more than a small job, research whether open-source code already does it well. If using it saves time without lowering quality, use it as a package, or adapt its source and build on it.
+  - **Licenses:** permissive licenses (MIT, BSD, Apache-2.0) are fine; keep their notices. Ask the owner before using copyleft code or code with no clear license.
+  - The clean-room rule (§1) still forbids anything from WindowTop.
+  - Note what you evaluated and why you chose it in the WORKLOG, or in an ADR if the choice is hard to reverse.
 - **Dependency rule:** `App → Platform → Core` (and `Rendering → Platform/Core`). `Core` has **no** Windows APIs and **no** WPF types. If logic can be pure, it goes in Core with unit tests.
 - **Interop:** add APIs to `src/Overpane.Platform/NativeMethods.txt` (CsWin32). Don't hand-write `DllImport` unless CsWin32 can't express the API, and comment why if you do.
 - **Foreign-window mutations go through `WindowMutator`** (journaled; ADR-0005). Calling `SetWindowPos`, `SetWindowLong(Ptr)`, `SetLayeredWindowAttributes`, `ShowWindow` and similar *directly* on another process's window is a bug.

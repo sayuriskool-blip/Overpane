@@ -54,6 +54,8 @@ The evidence behind these specs is in [../research/reference-behavior.md](../res
 
 These may become future work, but no requirement may depend on them.
 
+**Captured future work (not scheduled):** Workspaces, which saves, restores and transfers windows and browser tabs between PCs. See [05-workspaces.md](05-workspaces.md). The parity scope above doesn't depend on it.
+
 ## Non-functional requirements
 
 | ID | Pri | Requirement |
