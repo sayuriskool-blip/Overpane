@@ -170,9 +170,27 @@ public sealed class WindowTrackerTests : IDisposable
         var mark = _recorder.Settle(first.Handle);
         Assert.SkipUnless(TryActivate(second), lockedOut);
 
-        Assert.True(_recorder.WaitFor(second.Handle, TrackerEventKind.Foreground, mark));
+        var observed = _recorder.WaitFor(second.Handle, TrackerEventKind.Foreground, mark);
+        if (!observed)
+        {
+            // GetForegroundWindow confirmed both activations, so a desktop that delivers no EVENT_SYSTEM_FOREGROUND at all
+            // (seen on GitHub-hosted runners) cannot exercise this test. Any foreground event proves delivery works, and
+            // then a missing one for our window is a real failure.
+            var diagnostics = ForegroundDiagnostics(first, second, mark);
+            Assert.SkipWhen(
+                !_recorder.Events.Any(e => e.Kind == TrackerEventKind.Foreground),
+                $"This desktop delivered no EVENT_SYSTEM_FOREGROUND even though the test windows became foreground. {diagnostics}");
+            Assert.Fail($"No Foreground event for the newly activated window. {diagnostics}");
+        }
+
         Assert.Equal(second.Handle, _loop.Invoke(() => _tracker.CurrentForeground));
     }
+
+    private string ForegroundDiagnostics(TestWindow first, TestWindow second, int mark) =>
+        $"first=0x{first.Handle:X} [{string.Join(",", _recorder.KindsSince(0, first.Handle))}] " +
+        $"second=0x{second.Handle:X} [{string.Join(",", _recorder.KindsSince(0, second.Handle))}] " +
+        $"mark={mark} foregroundEvents={_recorder.Events.Count(e => e.Kind == TrackerEventKind.Foreground)} " +
+        $"current=0x{NativeTestMethods.GetForegroundWindow():X} tracked=0x{_loop.Invoke(() => _tracker.CurrentForeground):X}";
 
     private static bool TryActivate(TestWindow window)
     {
