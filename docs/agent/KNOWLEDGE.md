@@ -16,6 +16,29 @@
 - **`WS_EX_TOPMOST` is a style bit**, but it must be changed with `SetWindowPos(HWND_TOPMOST/NOTOPMOST)`, not `SetWindowLongPtr`. — MS docs. (AOT-002)
 - **`GetWindowRect` includes invisible resize borders** on Windows 10/11. Use `DwmGetWindowAttribute(DWMWA_EXTENDED_FRAME_BOUNDS)` for the visible bounds. — MS docs. (AOT-010, GLASS-010)
 - **`SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)`** requires Windows 10 2004+ and works only on windows owned by the calling process. — MS docs. (PIP-051, GLASS-010)
+- **`SWP_ASYNCWINDOWPOS` makes topmost and bounds changes asynchronous** for windows on other threads. Tests must poll for the new state (`WindowProbe.WaitUntil`) rather than assert immediately. — `WindowMutatorTests`, 2026-11-02. (AOT-002, PIP-046)
+- **Per-pixel layered windows** (`UpdateLayeredWindow`) have no `GetLayeredWindowAttributes` values. Calling `SetLayeredWindowAttributes` on them wipes their content, so `WindowMutator.SetLayeredAlpha` refuses them. — Win32 docs + mutator design, 2026-11-02. (SPIKE-01, SPIKE-03)
+- **A process's first `ShowWindow` call is swallowed** when the process was started hidden (`STARTUPINFO.wShowWindow`). In a probe, a window shown that way never became visible. This matters for test hosts, and for Overpane's own first window if it is launched hidden. — fork B probe, Win11 26200, 2026-11-02.
+- **WinForms `ShowInTaskbar = true` adds `WS_EX_APPWINDOW`.** A tool window with `APPWINDOW` still gets a taskbar button, so eligibility treats it as an app window. — `WindowInspectorTests`, 2026-11-02. (SHELL-001)
+- **WinForms `Opacity` + `TransparencyKey`** produce a layered window with `LWA_ALPHA|LWA_COLORKEY`. Tests use this for the "already layered" case. — `WindowMutatorTests`, 2026-11-02.
+
+## WinEvents (SHELL-003)
+All observed on Windows 11 build 26200 with own-process hooks, 2026-11-02 (fork B probe and `WindowTrackerTests`):
+- **Top-level z-order changes don't identify the window.** `SetWindowPos(HWND_TOP/TOPMOST/NOTOPMOST)` raises only `EVENT_OBJECT_REORDER` with `OBJID_CLIENT` on the **desktop** window. The tracker reports this as `ZOrderChanged` with handle 0, and features must re-query z-order themselves. Minimize and restore do raise `REORDER` with `OBJID_WINDOW` on the window itself.
+- **`HIDE` and `DESTROY` arrive after the HWND is dead** (`IsWindow` is false). A root-ancestor check can't filter them, which is why the tracker keeps a known-window set and offers `Observe(hwnd)`.
+- **Creating a window raises `NAMECHANGE` and `LOCATIONCHANGE` before any `SHOW`.** Tests must let these settle.
+- **Event sequences:**
+  - Minimize: `REORDER` → `SHOW` → `LOCATIONCHANGE` → `MINIMIZESTART`.
+  - Restore: `REORDER` → `FOREGROUND` → `LOCATIONCHANGE` → `MINIMIZEEND`.
+  - Maximize: `LOCATIONCHANGE` only.
+- **Moves are not coalesced by Windows.** 20 synchronous moves produce 20 `LOCATIONCHANGE` events. With the tracker's 16 ms coalescing, 30 moves arrive as 1–5 events.
+- **Out-of-context hooks and the coalescing timer (`SetTimer` with a `TIMERPROC` and a null HWND)** are delivered through the hooking thread's message loop. In the app, that is the WPF UI thread.
+- **The foreground lock** stops a background test process from taking foreground focus, so the foreground test skips itself in that case.
+
+## Shell window classes (SHELL-001)
+- **Observed live on the dev machine:** `Progman`, `Shell_TrayWnd`, `Shell_SecondaryTrayWnd`, `Windows.UI.Core.CoreWindow` (hosted by SystemSettings and TextInputHost), `EdgeUiInputTopWndClass`, `DummyDWMListenerWindow`, `ThumbnailDeviceHelperWnd`.
+- **From general Windows shell knowledge, not observed yet:** `WorkerW`, `NotifyIconOverflowWindow`, `TopLevelWindowForOverflowXamlIsland`, `XamlExplorerHostIslandWindow`, `MultitaskingViewFrame`, `ForegroundStaging`, `TaskListThumbnailWnd`, `Shell_InputSwitchTopLevelWindow`, `Shell_LightDismissOverlay`, `EdgeUiInputWndClass`.
+- The list lives in `EligibilityRules.ShellWindowClasses`. Most of these are also excluded by the tool-window, cloaked or no-frame rules.
 
 ## DWM
 - **DWM thumbnails of a minimized window are not live.** That is why the hidden-original needs a non-minimized mechanism. — reference release notes (#242) + MS docs. (PIP-021, SPIKE-01)
@@ -33,6 +56,10 @@
 - **CsWin32 output** is emitted to `src/Overpane.Platform/obj/<cfg>/<tfm>/generated/` (`EmitCompilerGeneratedFiles=true`). Read the generated signatures there instead of guessing overloads.
 - **MAX_PATH:** test executables under very deep checkout paths fail to start with Win32Exception 206 ("filename or extension is too long"). Keep checkouts in a short path such as `C:\src\Overpane`. — local, 2026-11-02.
 - **Claude Code subagent worktrees (`isolation: "worktree"`) branch from the default branch (`main`), not from the current feature branch.** Tell each subagent to `git merge --ff-only <feature-commit>` first. — 2026-11-02, M1 parallel build.
+- **CsWin32 cannot generate `GetWindowLongPtr`/`SetWindowLongPtr` for AnyCPU** (PInvoke001 "not found"). Use `GetWindowLong`/`SetWindowLong` with `GWL_STYLE`/`GWL_EXSTYLE`; both styles fit in 32 bits. — fork A, 2026-11-02.
+- **System.Text.Json has no built-in `nint` support.** `JournalEntry.Target` uses a `[JsonConverter]` that stores HWNDs as int64. — fork A, 2026-11-02.
+- **The single-instance mutex is session-wide**, so only one `Overpane.exe` (normal mode) can run at a time across all checkouts and worktrees. Watchdog and restore-all modes don't take the mutex. — M1 parallel build, 2026-11-02.
+- **A real WindowTop install is running on the dev machine.** Its arrow and toolbar windows show up in window enumeration and can interfere with manual testing of the arrow, toolbar and hotkeys (Alt+Z and Alt+Q collide). Quit it before manual acceptance tests. — fork B enumeration, 2026-11-02.
 - **Local SDK without admin:** Microsoft's signed `dotnet-install.ps1 -Channel 10.0 -InstallDir %LOCALAPPDATA%\Microsoft\dotnet`. Then set `DOTNET_ROOT` and `PATH` to that folder. — 2026-11-02.
 
 ## App-specific quirks

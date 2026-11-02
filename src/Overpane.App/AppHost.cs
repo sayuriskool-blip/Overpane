@@ -3,10 +3,13 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using Microsoft.Extensions.Logging;
 using Overpane.App.Diagnostics;
+using Overpane.App.Recovery;
 using Overpane.App.Shell;
 using Overpane.Core.Diagnostics;
 using Overpane.Core.Settings;
 using Overpane.Core.Startup;
+using Overpane.Core.Windows;
+using Overpane.Platform.Windows;
 
 namespace Overpane.App;
 
@@ -20,6 +23,8 @@ internal sealed class AppHost : IDisposable
     private readonly RollingFileLoggerProvider _logProvider;
     private readonly ILogger _logger;
     private readonly CrashHandler _crashHandler;
+    private readonly RecoveryCoordinator _recovery;
+    private readonly WindowTracker _tracker;
     private readonly TrayController _tray;
     private bool _exitRequested;
 
@@ -41,6 +46,8 @@ internal sealed class AppHost : IDisposable
 
         _crashHandler = new CrashHandler(app, paths, LoggerFactory.CreateLogger<CrashHandler>(), RestoreAllTargets);
         Settings = SettingsService.Load(new SettingsStore(paths.SettingsFile), LoggerFactory.CreateLogger<SettingsService>());
+        _recovery = new RecoveryCoordinator(paths, LoggerFactory);
+        _tracker = new WindowTracker(LoggerFactory.CreateLogger<WindowTracker>());
         _tray = new TrayController(this);
     }
 
@@ -49,6 +56,12 @@ internal sealed class AppHost : IDisposable
     public ILoggerFactory LoggerFactory { get; }
 
     public SettingsService Settings { get; }
+
+    /// <summary>The only way features may change other applications' windows (ADR-0005, AGENTS.md §5).</summary>
+    public IWindowMutator WindowMutator => _recovery.Mutator;
+
+    /// <summary>System-wide window events, raised on the UI thread (SHELL-003).</summary>
+    public WindowTracker Tracker => _tracker;
 
     public static string Version =>
         typeof(AppHost).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0";
@@ -60,10 +73,24 @@ internal sealed class AppHost : IDisposable
             "Overpane {Version} starting (pid {Pid}, {Os}, {Arch})",
             Version, Environment.ProcessId, RuntimeInformation.OSDescription, RuntimeInformation.ProcessArchitecture);
 
-        // Integration order for the M1 services (see docs/architecture.md):
-        // 1. journal replay (SHELL-082)  2. watchdog (SHELL-081)  3. window tracker (SHELL-003)  4. hotkeys (SHELL-030)
+        // Crash safety comes first: undo anything a previous run left behind, then arm the watchdog
+        // before any feature can change a window (SHELL-082, SHELL-081).
+        var replay = _recovery.ReplayOnStartup();
+        _recovery.MarkRunning();
+        _recovery.StartWatchdog();
+
+        // The tracker delivers WinEvents through this (UI) thread's message loop (SHELL-003).
+        _tracker.WindowEvent += OnWindowEvent;
+        _tracker.Start();
 
         _tray.Show();
+
+        if (replay.Reverted > 0)
+        {
+            _tray.ShowNotification(
+                "Windows restored",
+                $"Overpane restored {replay.Reverted} window change(s) left over from an unexpected exit.");
+        }
 
         if (Settings.LoadResult.Status == SettingsLoadStatus.RecoveredFromCorruptFile)
         {
@@ -78,6 +105,11 @@ internal sealed class AppHost : IDisposable
     {
         _logger.LogInformation("Settings window requested");
     }
+
+    /// <summary>Evaluates SHELL-001/002/050 eligibility with the live settings.</summary>
+    public bool IsEligible(nint hwnd) =>
+        WindowInspector.TryInspect(hwnd, out var snapshot) &&
+        EligibilityRules.Evaluate(snapshot, Settings.Current.General).IsEligible;
 
     /// <summary>Tray "Exit": restore every target, then shut down (SHELL-041).</summary>
     public void Exit()
@@ -101,16 +133,37 @@ internal sealed class AppHost : IDisposable
         RestoreAllTargets();
     }
 
-    /// <summary>Reverts every change Overpane made to other windows (SHELL-041, SHELL-083).</summary>
+    /// <summary>
+    /// Reverts every change Overpane made to other windows (SHELL-041, SHELL-083). The clean-shutdown marker is
+    /// written only when nothing was left behind, so the watchdog retries anything that failed (ADR-0005).
+    /// </summary>
     private void RestoreAllTargets()
     {
-        // Integrated with the window journal (SHELL-080): replay every open entry.
+        if (_recovery.RestoreAll())
+        {
+            _recovery.MarkCleanShutdown();
+        }
+    }
+
+    private void OnWindowEvent(object? sender, WindowEventArgs e)
+    {
+        if (e.Kind == TrackerEventKind.Foreground && _logger.IsEnabled(LogLevel.Debug) &&
+            WindowInspector.TryInspect(e.Handle, out var snapshot))
+        {
+            var eligibility = EligibilityRules.Evaluate(snapshot, Settings.Current.General);
+            _logger.LogDebug(
+                "Foreground 0x{Hwnd:X} {Process} [{Class}] eligible={Eligible} ({Reason})",
+                e.Handle, snapshot.ProcessName, snapshot.ClassName, eligibility.IsEligible, eligibility.Reason);
+        }
     }
 
     public void Dispose()
     {
         ExitRequested("dispose");
+        _tracker.WindowEvent -= OnWindowEvent;
+        _tracker.Dispose();
         _tray.Dispose();
+        _recovery.Dispose();
         _crashHandler.Dispose();
         _logger.LogInformation("Overpane stopped");
         LoggerFactory.Dispose();
