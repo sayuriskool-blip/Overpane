@@ -25,7 +25,7 @@ internal static class RestoreAllMode
             ? "There was nothing to restore."
             : $"Restored {summary.Reverted} window change(s); {summary.Stale} belonged to windows that no longer exist." +
               (summary.Complete ? string.Empty : $"\n\n{summary.Failed} change(s) could not be reverted (the window is not responding or runs as administrator). See restore-all.log.");
-        MessageBox.Show(message, "Overpane – restore all windows", MessageBoxButton.OK, summary.Complete ? MessageBoxImage.Information : MessageBoxImage.Warning);
+        MessageBox.Show(message, "RRStudio – restore all windows", MessageBoxButton.OK, summary.Complete ? MessageBoxImage.Information : MessageBoxImage.Warning);
 
         return summary.Complete ? 0 : 1;
     }

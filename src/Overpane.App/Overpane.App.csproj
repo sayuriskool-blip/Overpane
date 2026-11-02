@@ -10,13 +10,17 @@
     <AssemblyName>Overpane</AssemblyName>
     <RootNamespace>Overpane.App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <ApplicationIcon>Assets\overpane.ico</ApplicationIcon>
+    <ApplicationIcon>Assets\rrstudio.ico</ApplicationIcon>
     <!-- Program.Main dispatches the launch modes (normal, watchdog, restore-all, elevated helper). -->
     <StartupObject>Overpane.App.Program</StartupObject>
+    <!-- CGG-018: the name Windows shows for the exe (Task Manager, taskbar pins, file properties). -->
+    <Product>RRStudio</Product>
+    <AssemblyTitle>RRStudio</AssemblyTitle>
+    <Company>RRStudio</Company>
   </PropertyGroup>
 
   <ItemGroup>
-    <Resource Include="Assets\overpane.ico" />
+    <Resource Include="Assets\rrstudio.ico" />
   </ItemGroup>
 
   <ItemGroup>

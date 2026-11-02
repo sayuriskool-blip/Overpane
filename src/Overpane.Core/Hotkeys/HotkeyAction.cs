@@ -1,3 +1,5 @@
+using Overpane.Core.ChatGlass;
+
 namespace Overpane.Core.Hotkeys;
 
 /// <summary>Every action that can be bound to a global hotkey (SHELL-031). One per <c>HotkeySettings</c> property.</summary>
@@ -85,9 +87,9 @@ public static class HotkeyCatalog
             "Minimize active PiP view", "Send the active PiP view to the taskbar."),
 
         new(HotkeyAction.ToggleGlass, HotkeyGroup.Glass,
-            "Toggle Glass Mode", "Make the ChatGPT window's background see-through while keeping text readable."),
+            "Toggle Glass Mode", $"Make the {ChatGlassBranding.ProductName} window's background see-through while keeping text readable."),
         new(HotkeyAction.ToggleChatGlassWindow, HotkeyGroup.Glass,
-            "Show or hide ChatGPT Glass", "Bring the ChatGPT Glass window forward, or hide it when it is already in front."),
+            $"Show or hide {ChatGlassBranding.ProductName}", $"Bring the {ChatGlassBranding.ProductName} window forward, or hide it when it is already in front."),
 
         new(HotkeyAction.TemporarilyDisableToolbar, HotkeyGroup.Toolbar,
             "Hide the toolbar arrow", "Hide the title-bar arrow until you press this shortcut again."),

@@ -9,11 +9,11 @@
   <StackPanel>
     <Border Style="{StaticResource Card}">
       <StackPanel>
-        <TextBlock FontSize="16" FontWeight="SemiBold" Text="Overpane" />
+        <TextBlock FontSize="16" FontWeight="SemiBold" Text="RRStudio" />
         <TextBlock x:Name="VersionText" Margin="0,2,0,0" Style="{StaticResource SecondaryText}" />
         <TextBlock Margin="0,8,0,0"
                    Style="{StaticResource SecondaryText}"
-                   Text="Always on Top, Picture in Picture &amp; Crop, and Glass Mode for any window." />
+                   Text="A see-through chat window." />
       </StackPanel>
     </Border>
 

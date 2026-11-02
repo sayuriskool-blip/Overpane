@@ -13,6 +13,16 @@
 > - Follow-ups: …
 > ```
 
+## 2026-11-02 — ChatGPT Glass rebranded as RRStudio
+**Agent:** Claude Code (Opus 5.5) · **Branch:** `special/chatgpt-glass`
+
+- **Done:**
+  - CGG-018: the visible name is RRStudio everywhere: window/taskbar, tray, notification, Settings, About, hotkey texts, error dialogs, exe file description, install folder `Programs\RRStudio`, Start-menu shortcut.
+  - New multi-size icon `Assets/rrstudio.ico`, built from the user's 45×45 PNG. Entries under 256 px are 32-bit DIBs: System.Drawing decodes small PNG-compressed icon entries as noise.
+  - CGG-017: a page script replaces "ChatGPT" with "----" in the site's interface only (not in conversation turns, the composer, conversation titles or code).
+  - Data folders and settings keys are unchanged, so the sign-in was kept.
+- **Verified:** 312 tests, Release with zero warnings. The rename script was checked on live chatgpt.com: 3 text occurrences, the placeholder and dynamically added text were replaced. Real-app screenshots: see the special doc.
+
 ## 2026-11-02 — ChatGPT Glass special build
 **Agent:** Claude Code (Opus 5.5) · **Branch:** `special/chatgpt-glass` (never merged into `main`)
 

@@ -24,7 +24,7 @@ internal sealed class ChatGlassController : IDisposable
 
     private const string UserCssTemplate =
         """
-        /* ChatGPT Glass: custom style (glass.user.css)
+        /* RRStudio: custom style (glass.user.css)
 
            Rules in this file are added after the built-in glass style while glass is on, and apply as soon as the
            file is saved. Use !important to override the built-in rules. Examples:
@@ -129,7 +129,7 @@ internal sealed class ChatGlassController : IDisposable
             _hideHintShown = true;
             var chord = _host.Settings.Current.Hotkeys.ToggleChatGlassWindow;
             var how = chord.IsNone ? "Click the tray icon" : $"Press {chord} or click the tray icon";
-            _host.ShowNotification("ChatGPT Glass is still running", $"{how} to bring it back. Exit is in the tray menu.");
+            _host.ShowNotification($"{ChatGlassBranding.ProductName} is still running", $"{how} to bring it back. Exit is in the tray menu.");
         }
     }
 

@@ -107,7 +107,7 @@ internal sealed class AppHost : IDisposable
         {
             _tray.ShowNotification(
                 "Windows restored",
-                $"Overpane restored {replay.Reverted} window change(s) left over from an unexpected exit.");
+                $"RRStudio restored {replay.Reverted} window change(s) left over from an unexpected exit.");
         }
 
         if (Settings.LoadResult.Status == SettingsLoadStatus.RecoveredFromCorruptFile)

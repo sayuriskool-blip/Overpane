@@ -65,6 +65,7 @@ internal sealed partial class ChatGlassWindow : Window
         _paths = paths;
         _logger = logger;
         InitializeComponent();
+        Title = ChatGlassBranding.ProductName; // CGG-018
 
         // The caption strip is a non-client drag area, where WPF gets no mouse-enter/leave events, so its hover state
         // is polled while the window is visible (CGG-016).
@@ -297,6 +298,8 @@ internal sealed partial class ChatGlassWindow : Window
             core.Settings.AreDevToolsEnabled = false;
 #endif
             core.Profile.PreferredColorScheme = ToColorScheme(_settings.ChatGlass.Theme);
+            // CGG-017: the site's own interface says the product word replacement instead of "ChatGPT".
+            await core.AddScriptToExecuteOnDocumentCreatedAsync(ChatGlassBranding.InterfaceRenameScript());
             core.NavigationStarting += OnNavigationStarting;
             core.NewWindowRequested += OnNewWindowRequested;
             core.ProcessFailed += OnProcessFailed;
@@ -317,7 +320,7 @@ internal sealed partial class ChatGlassWindow : Window
             _logger.LogError(ex, "The WebView2 runtime is not installed");
             DisposeWebView();
             ShowStatus(
-                "ChatGPT Glass needs the Microsoft Edge WebView2 Runtime, which is not installed on this PC.",
+                $"{ChatGlassBranding.ProductName} needs the Microsoft Edge WebView2 Runtime, which is not installed on this PC.",
                 "Get WebView2",
                 () => _controller.OpenInBrowser(WebViewRuntimeDownload));
         }

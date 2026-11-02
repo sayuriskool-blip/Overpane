@@ -10,8 +10,8 @@ internal sealed partial class ErrorDialog : Window
     {
         InitializeComponent();
         SummaryText.Text = reportPath is null
-            ? "Overpane ran into an unexpected problem and kept running."
-            : $"Overpane ran into an unexpected problem and kept running. A report was saved to:\n{reportPath}";
+            ? "RRStudio ran into an unexpected problem and kept running."
+            : $"RRStudio ran into an unexpected problem and kept running. A report was saved to:\n{reportPath}";
         DetailsBox.Text = details;
     }
 

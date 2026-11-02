@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 using H.NotifyIcon;
 using H.NotifyIcon.Core;
+using Overpane.Core.ChatGlass;
 using Overpane.Core.Hotkeys;
 using Overpane.Core.Settings;
 
@@ -20,7 +21,7 @@ internal sealed class TrayController(AppHost host) : IDisposable
 
     public void Show()
     {
-        var showItem = new MenuItem { Header = "Show ChatGPT Glass", FontWeight = FontWeights.SemiBold };
+        var showItem = new MenuItem { Header = $"Show {ChatGlassBranding.ProductName}", FontWeight = FontWeights.SemiBold };
         showItem.Click += (_, _) => host.ChatGlass.ShowWindow();
 
         _glassItem = new MenuItem { Header = "Glass" };
@@ -46,8 +47,8 @@ internal sealed class TrayController(AppHost host) : IDisposable
 
         _icon = new TaskbarIcon
         {
-            ToolTipText = "ChatGPT Glass",
-            IconSource = new BitmapImage(new Uri("pack://application:,,,/Assets/overpane.ico", UriKind.Absolute)),
+            ToolTipText = ChatGlassBranding.ProductName,
+            IconSource = new BitmapImage(new Uri("pack://application:,,,/Assets/rrstudio.ico", UriKind.Absolute)),
             ContextMenu = menu,
             NoLeftClickDelay = true,
         };

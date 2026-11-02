@@ -1,4 +1,6 @@
-# ChatGPT Glass (special build)
+# ChatGPT Glass (special build), shown as "RRStudio"
+
+> **Branding (CGG-017, CGG-018):** everything visible calls the app **RRStudio**, with its own icon, and the website's interface shows "----" instead of "ChatGPT". Internal names stay: the code, the `OverpaneChatGlass` data folders, the settings keys, `Overpane.exe`, and the chatgpt.com addresses.
 
 A see-through ChatGPT window. It lives on the `special/chatgpt-glass` branch, which is **never merged into `main`**. It reuses Overpane's shell (settings, hotkeys, tray, logging, crash handler, single instance), but has none of the M2+ features (Always on Top for other windows, PiP, toolbar).
 
@@ -23,7 +25,7 @@ powershell -ExecutionPolicy Bypass -File scripts\publish-chatgpt-glass.ps1
 powershell -ExecutionPolicy Bypass -File scripts\publish-chatgpt-glass.ps1 -StartMenuShortcut
 ```
 
-- The script builds a **self-contained** folder (no .NET install needed), by default `%LOCALAPPDATA%\Programs\ChatGPT Glass`.
+- The script builds a **self-contained** folder (no .NET install needed), by default `%LOCALAPPDATA%\Programs\RRStudio`. With `-StartMenuShortcut` it also creates an "RRStudio" Start-menu entry.
 - Start it with `Overpane.exe` in that folder.
 - To update, exit the app (⋯ → Exit, or tray → Exit) and run the script again. Your sign-in and settings are kept, because they live outside that folder.
 - From source instead: `dotnet run --project src/Overpane.App`.
@@ -71,6 +73,7 @@ The special build uses its own folder names and single-instance names, so it run
 - Embedded iframes (e.g. some canvas or preview content) get glass when they load, and toggling updates them too. A frame whose color scheme differs from the page's may still paint an opaque canvas (not observed yet).
 - No blur of what is behind the window.
 - Each launch opens ChatGPT's start page rather than the last conversation.
+- CGG-017: the "ChatGPT" label on the sidebar's product switcher still shows after the rename (observed 2026-11-02). It is probably not a plain text node (an image, SVG or shadow DOM); not investigated yet. The composer placeholder is redrawn by a stylesheet rule because it is CSS content of the editor.
 
 ## Requirements (special build)
 
@@ -93,6 +96,8 @@ IDs are `CGG-xxx`; code comments and tests cite them.
 | CGG-013 | Sign-in happens in the page; the app never handles credentials. The WebView2 profile lives in the app's local data folder. |
 | CGG-014 | WebView2 failures recover: a renderer crash or hang reloads the page; a browser-process exit recreates the view; a missing runtime shows a message with a download link. |
 | CGG-015 | The build has its own data folder (`OverpaneChatGlass`) and single-instance names, so it runs alongside a full Overpane build. A second launch shows the running window. |
+| CGG-017 | In the website's own interface, "ChatGPT" reads "----": text nodes and the placeholder, aria-label and title attributes, including content added later. A page script does this in the top frame on chatgpt.com and openai.com only. Conversation turns (AI answers and the user's messages), the composer, conversation titles and code are never changed. Logos drawn as images or SVG are unaffected. |
+| CGG-018 | The program is shown as **RRStudio**: window title (taskbar, Alt+Tab), tray tooltip and "Show RRStudio" item, the hide notification, hotkey descriptions, the Settings window and About page, error dialogs, the exe's file description, the install folder and the Start-menu shortcut. The app, window and tray icon is `Assets/rrstudio.ico`, made from the user's 45×45 image (sizes 16–256; above 48 px it is upscaled). |
 | CGG-016 | The caption strip has no background. Its only buttons are pin, ⋯, minimize and hide, drawn as small black icons with no background in any state. They are visible only while the pointer is over the strip (or the ⋯ menu is open). The strip remains a drag handle while invisible. |
 
 ## Verification

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Builds the ChatGPT Glass special build into a self-contained folder you can run from anywhere.
+  Builds the ChatGPT Glass special build (shown as RRStudio) into a self-contained folder you can run from anywhere.
 
 .DESCRIPTION
   Publishes src/Overpane.App (Release, win-x64, self-contained) to -Destination. The folder needs no installed .NET.
@@ -13,13 +13,13 @@
   See docs/special/chatgpt-glass.md.
 
 .PARAMETER Destination
-  Output folder. Default: %LOCALAPPDATA%\Programs\ChatGPT Glass
+  Output folder. Default: %LOCALAPPDATA%\Programs\RRStudio
 
 .PARAMETER StartMenuShortcut
-  Also create (or refresh) a "ChatGPT Glass" shortcut in your Start menu.
+  Also create (or refresh) an "RRStudio" shortcut in your Start menu.
 #>
 param(
-    [string] $Destination = (Join-Path $env:LOCALAPPDATA 'Programs\ChatGPT Glass'),
+    [string] $Destination = (Join-Path $env:LOCALAPPDATA 'Programs\RRStudio'),
     [switch] $StartMenuShortcut
 )
 
@@ -39,10 +39,10 @@ if (Test-Path $dotnet) {
 # Files in use cannot be replaced: ask for a clean exit instead of killing it (a kill skips saving the window state).
 $running = Get-Process -Name Overpane -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe }
 if ($running) {
-    throw "ChatGPT Glass is running from $Destination. Exit it from its tray menu, then run this script again."
+    throw "RRStudio is running from $Destination. Exit it from its tray menu, then run this script again."
 }
 
-Write-Host "Publishing ChatGPT Glass to $Destination ..."
+Write-Host "Publishing RRStudio to $Destination ..."
 & $dotnet publish $project -c Release -r win-x64 --self-contained true -p:PublishReadyToRun=false -o $Destination --nologo
 if ($LASTEXITCODE -ne 0) {
     throw "dotnet publish failed with exit code $LASTEXITCODE."
@@ -50,12 +50,12 @@ if ($LASTEXITCODE -ne 0) {
 
 if ($StartMenuShortcut) {
     $programs = [Environment]::GetFolderPath('Programs')
-    $link = Join-Path $programs 'ChatGPT Glass.lnk'
+    $link = Join-Path $programs 'RRStudio.lnk'
     $shell = New-Object -ComObject WScript.Shell
     $shortcut = $shell.CreateShortcut($link)
     $shortcut.TargetPath = $exe
     $shortcut.WorkingDirectory = $Destination
-    $shortcut.Description = 'ChatGPT with a see-through background'
+    $shortcut.Description = 'See-through chat window'
     $shortcut.Save()
     Write-Host "Start menu shortcut: $link"
 }

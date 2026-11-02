@@ -36,7 +36,7 @@ internal static class ChatGlassMenu
         menu.Items.Add(Check("Keep on _top", chat.KeepOnTop, () => controller.Update(c => c.KeepOnTop = !c.KeepOnTop)));
         menu.Items.Add(new Separator());
         menu.Items.Add(Item("_Reload", controller.Reload, "F5"));
-        menu.Items.Add(Item("ChatGPT _home", controller.GoHome));
+        menu.Items.Add(Item("_Home", controller.GoHome));
         menu.Items.Add(Item("Open in _browser", controller.OpenCurrentPageInBrowser));
         menu.Items.Add(Item("Edit _custom style…", controller.EditUserStyleSheet));
         menu.Items.Add(new Separator());
