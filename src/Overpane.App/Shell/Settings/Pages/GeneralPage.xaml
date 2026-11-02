@@ -1,0 +1,28 @@
+<UserControl x:Class="Overpane.App.Shell.Settings.Pages.GeneralPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:ClassModifier="internal"
+             Loaded="OnLoaded"
+             Unloaded="OnUnloaded">
+  <UserControl.Resources>
+    <ResourceDictionary Source="SettingsPageStyles.xaml" />
+  </UserControl.Resources>
+
+  <StackPanel>
+    <TextBlock Margin="0,0,0,8" Style="{StaticResource SectionHeader}" Text="Startup" />
+    <Border Style="{StaticResource Card}">
+      <CheckBox x:Name="StartWithWindowsBox"
+                Click="OnStartWithWindowsClick"
+                Content="Start Overpane when you sign in to Windows"
+                ToolTip="Your choice is saved now; starting at sign-in is switched on in an upcoming version." />
+    </Border>
+
+    <TextBlock Style="{StaticResource SectionHeader}" Text="Games" />
+    <Border Style="{StaticResource Card}">
+      <CheckBox x:Name="GameModeBox"
+                Click="OnGameModeClick"
+                Content="Pause the toolbar and shortcuts while a fullscreen game is running"
+                ToolTip="Your choice is saved now; fullscreen game detection arrives in an upcoming version." />
+    </Border>
+  </StackPanel>
+</UserControl>
