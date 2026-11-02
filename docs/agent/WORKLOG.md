@@ -13,6 +13,12 @@
 > - Follow-ups: …
 > ```
 
+## 2026-11-02 — M1 closed
+**Agent:** Claude Code (Opus 5.5) · **PR:** #1 merged into `main`
+
+- **Done:** the user ran the tray check (icon in overflow, left-click → Settings, right-click menu, Exit). The logs confirm a clean exit, hotkeys released, and the watchdog reporting "exited cleanly" with the marker written. ROADMAP M1 ✅.
+- **Next:** M2 (see STATUS).
+
 ## 2026-11-02 — PR #1 CI fix: foreground test and lost-topmost race
 **Agent:** Claude Code (Opus 5.5) · **Branch:** `feat/m1-platform-shell` (PR #1, Auto-fix on)
 

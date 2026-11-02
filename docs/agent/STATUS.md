@@ -3,7 +3,7 @@
 > **Overwrite this file at the end of every session.** It must always describe *now*. History goes in WORKLOG.md.
 
 - **Last updated:** 2026-11-02
-- **Milestone:** M1 Platform & shell backbone is **code complete** on branch `feat/m1-platform-shell`. It is **not pushed** and has no PR yet.
+- **Milestone:** M1 Platform & shell backbone is **complete** (PR #1, CI green, merged into `main`). **Next: M2 Always on Top + arrow/toolbar.**
 - **Local toolchain:** .NET SDK 10.0.403 in `%LOCALAPPDATA%\Microsoft\dotnet`. Set `DOTNET_ROOT` and `PATH` to it before building.
 
 ## Now
@@ -17,12 +17,14 @@
   - hotkey conflicts are reported.
 
 ## Next (in order)
-1. **Manual check (user):** right-click the tray icon (it may be in the overflow) → menu items present → **Exit**. Then confirm `data\logs\watchdog.log` says "exited cleanly".
-2. Push `feat/m1-platform-shell`, open a PR, and get CI green (the CI test step now uses `dotnet test --solution`).
-3. M2: SPIKE-07 (border z-order), then AOT-001…021 and the arrow/toolbar (SHELL-010…024).
+1. M2: SPIKE-07 (border z-order strategy). Record the result in `docs/research/spikes.md` and KNOWLEDGE.
+2. M2: AOT-001…004 (toggle, hotkey Alt+Z, disable-all) through `IWindowMutator`. Async topmost must stay re-asserted after style writes (see KNOWLEDGE.md).
+3. M2: highlight border overlay AOT-010…016, then disable-when-maximized AOT-020/021 and the topmost watchdog AOT-030.
+4. M2: arrow + toolbar SHELL-010/011/020…024, then the Toolbar and Always on Top settings pages.
 
 ## Blockers / open questions for the user
 - WindowTop and the NVIDIA Overlay hold Alt+Z and Alt+1 on this PC, so those defaults show "in use by another app". Quit WindowTop before manual testing.
 
 ## Verification state
-- Not verified: tray Exit (clean-shutdown marker) live, cloak events, elevated windows, mixed DPI, the light theme of the Settings window.
+- Verified by the user on 2026-11-02: tray icon, left-click opens Settings, menu, Exit. The watchdog logged "exited cleanly" and the marker was written.
+- Not verified: cloak events, elevated windows, mixed DPI, the light theme of the Settings window, Windows 10.
