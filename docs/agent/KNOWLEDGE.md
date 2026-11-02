@@ -24,6 +24,16 @@
 ## Windows.Graphics.Capture
 - `GraphicsCaptureSession.IsBorderRequired` (disable the yellow border) needs Windows 11 or Windows 10 2104+, plus the `graphicsCaptureWithoutBorder` capability for packaged apps. — MS docs. (GLASS-020)
 
+## Build & tooling
+- **xunit.v3 4.x requires Microsoft.Testing.Platform** under the .NET 10 SDK. VSTest mode fails with "Testing with VSTest target is no longer supported". We opt in via `global.json` → `"test": { "runner": "Microsoft.Testing.Platform" }`. Syntax is `dotnet test --solution Overpane.slnx`; TRX output is `--report-xunit-trx`. — local + CI, 2026-11-02.
+- **System.Text.Json escapes `+` as `\u002B`** with the default encoder. The settings context uses `JavaScriptEncoder.UnsafeRelaxedJsonEscaping` so hotkeys stay readable ("Alt + Q"). This is safe because the file is never embedded in HTML. — `SettingsStoreTests`, 2026-11-02.
+- **WPF projects exclude `System.IO` from implicit usings** (it would clash with `System.Windows.Shapes.Path`). Add `using System.IO;` per file in `Overpane.App`. — build error CS0103, 2026-11-02.
+- **XAML-generated partial classes are `public`.** For an `internal` window, set `x:ClassModifier="internal"`, or you get CS0262. — 2026-11-02.
+- **XML comments cannot contain `--`.** Writing `--watchdog` inside `<!-- -->` in a csproj broke every CI job (MSB4025). — CI run 41412998071.
+- **CsWin32 output** is emitted to `src/Overpane.Platform/obj/<cfg>/<tfm>/generated/` (`EmitCompilerGeneratedFiles=true`). Read the generated signatures there instead of guessing overloads.
+- **MAX_PATH:** test executables under very deep checkout paths fail to start with Win32Exception 206 ("filename or extension is too long"). Keep checkouts in a short path such as `C:\src\Overpane`. — local, 2026-11-02.
+- **Local SDK without admin:** Microsoft's signed `dotnet-install.ps1 -Channel 10.0 -InstallDir %LOCALAPPDATA%\Microsoft\dotnet`. Then set `DOTNET_ROOT` and `PATH` to that folder. — 2026-11-02.
+
 ## App-specific quirks
 - **Chromium** pauses video and rendering for windows it considers occluded (native window occlusion tracking). The hidden-original mechanism must not trigger this. — reference issue #146. (PIP-020)
 - **Microsoft Edge** (historically) drops topmost on its own. Hence the topmost watchdog. — reference v3.3.9. (AOT-030)

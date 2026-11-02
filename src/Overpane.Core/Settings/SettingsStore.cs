@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -50,7 +51,7 @@ public sealed class SettingsStore(string filePath)
         try
         {
             var json = File.ReadAllText(FilePath);
-            var settings = JsonSerializer.Deserialize(json, SettingsJsonContext.Default.OverpaneSettings)
+            var settings = JsonSerializer.Deserialize(json, SettingsJsonContext.Settings.OverpaneSettings)
                 ?? throw new JsonException("Settings document is null.");
             settings.Normalize();
             return new SettingsLoadResult(settings, SettingsLoadStatus.Loaded);
@@ -73,16 +74,31 @@ public sealed class SettingsStore(string filePath)
         Directory.CreateDirectory(directory);
 
         var tempPath = FilePath + ".tmp";
-        File.WriteAllText(tempPath, JsonSerializer.Serialize(settings, SettingsJsonContext.Default.OverpaneSettings));
+        File.WriteAllText(tempPath, JsonSerializer.Serialize(settings, SettingsJsonContext.Settings.OverpaneSettings));
         File.Move(tempPath, FilePath, overwrite: true);
+    }
+
+    /// <summary>Deep copy via the same serialization used on disk.</summary>
+    public static OverpaneSettings Clone(OverpaneSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        var json = JsonSerializer.Serialize(settings, SettingsJsonContext.Settings.OverpaneSettings);
+        return JsonSerializer.Deserialize(json, SettingsJsonContext.Settings.OverpaneSettings)!;
     }
 }
 
-[JsonSourceGenerationOptions(
-    WriteIndented = true,
-    PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
-    UseStringEnumConverter = true,
-    ReadCommentHandling = JsonCommentHandling.Skip,
-    AllowTrailingCommas = true)]
 [JsonSerializable(typeof(OverpaneSettings))]
-internal sealed partial class SettingsJsonContext : JsonSerializerContext;
+internal sealed partial class SettingsJsonContext : JsonSerializerContext
+{
+    /// <summary>The context used for the settings file.</summary>
+    public static SettingsJsonContext Settings { get; } = new(new JsonSerializerOptions
+    {
+        WriteIndented = true,
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        ReadCommentHandling = JsonCommentHandling.Skip,
+        AllowTrailingCommas = true,
+        // A local file never embedded in HTML: keep hotkeys readable ("Alt + Q", not "Alt + Q").
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        Converters = { new JsonStringEnumConverter() },
+    });
+}

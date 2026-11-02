@@ -11,6 +11,10 @@ GetWindowRect
 GetWindowThreadProcessId
 SetWindowPos
 
+// --- Processes (WindowIdentity: journal replay must not touch recycled HWNDs, ADR-0005)
+OpenProcess
+GetProcessTimes
+
 // --- DWM (AOT-010, AOT-012, PIP-002)
 DwmGetWindowAttribute
 DwmSetWindowAttribute

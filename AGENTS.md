@@ -55,7 +55,7 @@ Prerequisites:
 ```bash
 dotnet restore
 dotnet build -c Debug
-dotnet test
+dotnet test --solution Overpane.slnx
 dotnet run --project src/Overpane.App
 ```
 
