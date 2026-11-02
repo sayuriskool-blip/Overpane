@@ -24,6 +24,11 @@
   - Fixed it by re-asserting the journaled topmost after style writes, and reverting topmost entries last.
   - `TestWindow` now signals ready on `Shown`, not `Load`.
 - **Verified:** the Platform suite went from about 1 failure in 5 to 0 in 40 parallel runs. Full solution: 5 runs each in Debug and Release, all green.
+- **CI follow-up:**
+  - Diagnostics showed GitHub-hosted runners deliver `EVENT_SYSTEM_FOREGROUND` only when a window is shown, not for app-initiated activation (KNOWLEDGE.md).
+  - The foreground test is now split:
+    - `Foreground_event_is_reported_and_tracked` raises the real event via `NotifyWinEvent`; it runs everywhere and passed 10 of 10 runs.
+    - `Real_activation_is_reported` covers end-to-end activation; it is skipped on GitHub-hosted runners with the evidence cited.
 - **IDs:** AOT-002, SHELL-003, SHELL-082, ADR-0005.
 
 ## 2026-11-02 — M1 platform & shell backbone

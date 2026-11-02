@@ -155,13 +155,40 @@ public sealed class WindowTrackerTests : IDisposable
     }
 
     [Fact]
-    public void Foreground_is_reported_and_tracked_SHELL_003()
+    public void Foreground_event_is_reported_and_tracked_SHELL_003()
     {
-        // Two windows, so a real foreground change happens after the mark. Where no foreground lock applies (CI
-        // runners), a new window is already foreground once it has settled, so activating it again would raise
-        // nothing new.
+        // Raises the real EVENT_SYSTEM_FOREGROUND through NotifyWinEvent, so the tracker's handling is verified in every
+        // environment regardless of the desktop's foreground policy (see the activation test below).
         using var first = new TestWindow("Foreground first");
         using var second = new TestWindow("Foreground second");
+        _recorder.Settle(first.Handle);
+        var mark = _recorder.Settle(second.Handle);
+
+        NativeTestMethods.NotifyWinEvent(
+            NativeTestMethods.EventSystemForeground, first.Handle, NativeTestMethods.ObjIdWindow, NativeTestMethods.ChildIdSelf);
+        Assert.True(_recorder.WaitFor(first.Handle, TrackerEventKind.Foreground, mark));
+        Assert.Equal(first.Handle, _loop.Invoke(() => _tracker.CurrentForeground));
+
+        mark = _recorder.Mark();
+        NativeTestMethods.NotifyWinEvent(
+            NativeTestMethods.EventSystemForeground, second.Handle, NativeTestMethods.ObjIdWindow, NativeTestMethods.ChildIdSelf);
+        Assert.True(_recorder.WaitFor(second.Handle, TrackerEventKind.Foreground, mark));
+        Assert.Equal(second.Handle, _loop.Invoke(() => _tracker.CurrentForeground));
+    }
+
+    [Fact]
+    public void Real_activation_is_reported_SHELL_003()
+    {
+        // GitHub-hosted runners raise EVENT_SYSTEM_FOREGROUND when a window is first shown but not when Form.Activate()
+        // later moves the foreground, although GetForegroundWindow confirms the change (CI runs 41445825112 and
+        // 41446395637, KNOWLEDGE.md). The event handling itself is covered above in every environment.
+        Assert.SkipWhen(
+            Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true",
+            "GitHub-hosted runners do not raise EVENT_SYSTEM_FOREGROUND for app-initiated activation.");
+
+        // Two windows, so a real foreground change happens after the mark.
+        using var first = new TestWindow("Activation first");
+        using var second = new TestWindow("Activation second");
         _recorder.Settle(first.Handle);
         _recorder.Settle(second.Handle);
 
@@ -170,19 +197,9 @@ public sealed class WindowTrackerTests : IDisposable
         var mark = _recorder.Settle(first.Handle);
         Assert.SkipUnless(TryActivate(second), lockedOut);
 
-        var observed = _recorder.WaitFor(second.Handle, TrackerEventKind.Foreground, mark);
-        if (!observed)
-        {
-            // GetForegroundWindow confirmed both activations, so a desktop that delivers no EVENT_SYSTEM_FOREGROUND at all
-            // (seen on GitHub-hosted runners) cannot exercise this test. Any foreground event proves delivery works, and
-            // then a missing one for our window is a real failure.
-            var diagnostics = ForegroundDiagnostics(first, second, mark);
-            Assert.SkipWhen(
-                !_recorder.Events.Any(e => e.Kind == TrackerEventKind.Foreground),
-                $"This desktop delivered no EVENT_SYSTEM_FOREGROUND even though the test windows became foreground. {diagnostics}");
-            Assert.Fail($"No Foreground event for the newly activated window. {diagnostics}");
-        }
-
+        Assert.True(
+            _recorder.WaitFor(second.Handle, TrackerEventKind.Foreground, mark),
+            $"No Foreground event for the newly activated window. {ForegroundDiagnostics(first, second, mark)}");
         Assert.Equal(second.Handle, _loop.Invoke(() => _tracker.CurrentForeground));
     }
 

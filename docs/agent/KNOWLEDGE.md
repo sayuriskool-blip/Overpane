@@ -42,7 +42,13 @@ All observed on Windows 11 build 26200 with own-process hooks, 2026-11-02 (fork 
   - Maximize: `LOCATIONCHANGE` only.
 - **Moves are not coalesced by Windows.** 20 synchronous moves produce 20 `LOCATIONCHANGE` events. With the tracker's 16 ms coalescing, 30 moves arrive as 1–5 events.
 - **Out-of-context hooks and the coalescing timer (`SetTimer` with a `TIMERPROC` and a null HWND)** are delivered through the hooking thread's message loop. In the app, that is the WPF UI thread.
-- **The foreground lock** stops a background test process from taking foreground focus, so the foreground test skips itself in that case.
+- **The foreground lock** stops a background test process from taking foreground focus, so the real-activation test skips itself in that case.
+- **GitHub-hosted Windows runners** raise `EVENT_SYSTEM_FOREGROUND` when a window is first shown, but **not** when `Form.Activate()`/`SetForegroundWindow` later moves the foreground, even though `GetForegroundWindow` confirms the change. Other WinEvents (show, location, name, destroy) are delivered normally there. Evidence: CI runs 41445825112 and 41446395637, where each window shows exactly one Foreground event, from its show.
+  - Consequences for tests:
+    - The tracker's foreground handling is tested with `NotifyWinEvent(EVENT_SYSTEM_FOREGROUND)`, which runs in every environment.
+    - Real activation is tested only off CI.
+  - Also: on runners without a foreground lock, a newly shown window is already foreground once it settles, so activating it again raises nothing.
+  - — 2026-11-02.
 
 ## Shell window classes (SHELL-001)
 - **Observed live on the dev machine:** `Progman`, `Shell_TrayWnd`, `Shell_SecondaryTrayWnd`, `Windows.UI.Core.CoreWindow` (hosted by SystemSettings and TextInputHost), `EdgeUiInputTopWndClass`, `DummyDWMListenerWindow`, `ThumbnailDeviceHelperWnd`.
