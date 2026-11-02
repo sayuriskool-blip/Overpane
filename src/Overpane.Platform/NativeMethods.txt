@@ -33,3 +33,17 @@ UnregisterHotKey
 SetLayeredWindowAttributes
 UpdateLayeredWindow
 SetWindowDisplayAffinity
+
+// --- Window inspection & tracking (SHELL-001, SHELL-002, SHELL-003)
+GetClassName
+GetWindowText
+GetWindowTextLength
+GetWindowLong
+GetWindow
+GetAncestor
+GetDpiForWindow
+QueryFullProcessImageName
+SetTimer
+KillTimer
+GetDesktopWindow
+DWMWINDOWATTRIBUTE
