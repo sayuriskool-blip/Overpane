@@ -158,4 +158,14 @@ public sealed class GlassStyleSheetTests
     [Fact]
     public void Replies_have_no_bold_text_CGG_026() =>
         Assert.Contains("[data-turn-key] * { font-weight: normal !important; }", GlassStyleSheet.RRStudioLook, StringComparison.Ordinal);
+
+    [Fact]
+    public void Uploaded_images_are_square_gray_and_translucent_CGG_028()
+    {
+        var look = GlassStyleSheet.RRStudioLook;
+
+        Assert.Contains("[aria-label=\"User attachment\"], [aria-label=\"User attachment\"] *,", look, StringComparison.Ordinal);
+        Assert.Contains("border-radius: 0 !important;", look, StringComparison.Ordinal);
+        Assert.Contains("opacity: 0.7 !important;", look, StringComparison.Ordinal);
+    }
 }

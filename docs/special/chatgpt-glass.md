@@ -107,6 +107,7 @@ IDs are `CGG-xxx`; code comments and tests cite them.
 | CGG-025 | While glass is on, no scrollbars or scroll arrows are shown; scrolling still works. |
 | CGG-026 | While glass is on, nothing in a reply is bold. |
 | CGG-027 | Resizing: an invisible 14 DIP resize band along every edge. Corner handles reach 28 DIP along both adjacent edges, at all four corners including the caption strip's top corners. The page is inset 14 DIP on the sides and bottom so the band never covers it. Caption buttons sit below the top band and clear of the top-right handle, and the rest of the strip still moves the window. Hit-testing comes from an own WM_NCHITTEST hook (`ResizeZones`) that runs before WindowChrome's. |
+| CGG-028 | While glass is on, images the user uploaded (in sent messages, `[aria-label="User attachment"]`, and waiting in the composer) have square corners, are grayscale and are 70% opaque. |
 | CGG-016 | The caption strip has no background. Its only buttons are pin, ⋯, minimize and hide, drawn as small black icons with no background in any state. They are visible only while the pointer is over the strip (or the ⋯ menu is open). The strip remains a drag handle while invisible. |
 
 ## Verification

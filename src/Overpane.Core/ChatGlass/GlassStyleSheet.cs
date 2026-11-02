@@ -91,6 +91,16 @@ public static class GlassStyleSheet
         /* CGG-026: nothing in a reply is bold (bold text, headings, table headers). */
         [data-turn-key] * { font-weight: normal !important; }
 
+        /* CGG-028: images the user uploaded (in sent messages and waiting in the composer) are square-cornered,
+           grayscale and partly transparent. */
+        [aria-label="User attachment"], [aria-label="User attachment"] *,
+        form:has([contenteditable=true], textarea) :is(img, img *, :has(> img)) { border-radius: 0 !important; }
+        [aria-label="User attachment"] img,
+        form:has([contenteditable=true], textarea) img {
+          filter: grayscale(1) !important;
+          opacity: 0.7 !important;
+        }
+
         /* CGG-025: no scrollbars or scroll arrows; the wheel, keyboard and touch still scroll. */
         * { scrollbar-width: none !important; }
         ::-webkit-scrollbar { display: none !important; }

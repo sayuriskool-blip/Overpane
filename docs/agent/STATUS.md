@@ -4,12 +4,12 @@
 
 - **Last updated:** 2026-11-02
 - **This branch:** `special/chatgpt-glass`, the **ChatGPT Glass special build**, shown to the user as **RRStudio** (CGG-017/018). It is never merged into `main`; for the main product's status (M2 Always on Top), see `docs/agent/STATUS.md` on `main`.
-- **What it is:** docs/special/chatgpt-glass.md (usage, data folders, limits, requirements CGG-001…027).
+- **What it is:** docs/special/chatgpt-glass.md (usage, data folders, limits, requirements CGG-001…028).
 - **Local toolchain:** .NET SDK 10.0.403 in `%LOCALAPPDATA%\Microsoft\dotnet`. Set `DOTNET_ROOT` and `PATH` to it before building.
 
 ## Now
 - **Working and in daily use by the user:** WebView2 window on chatgpt.com, glass on/off (Ctrl+Alt+G), show/hide (Ctrl+Alt+C), ⋯ menu (tint, halo, page theme, keep on top, reload, home, open in browser, custom style, Settings, Exit), tray, persisted placement and zoom, link policy, hover-only caption strip.
-- **Tests:** 367 (366 pass; 1 foreground test skips under the Windows foreground lock). The Release build has zero warnings.
+- **Tests:** 368 (367 pass; 1 foreground test skips under the Windows foreground lock). The Release build has zero warnings.
 - **Installed copy:** `%LOCALAPPDATA%\Programs\RRStudio\Overpane.exe` (Start-menu shortcut "RRStudio"), published by `scripts/publish-chatgpt-glass.ps1`. To update it: Exit the app, then rerun the script.
 
 ## Next (in order)

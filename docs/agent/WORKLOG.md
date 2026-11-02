@@ -13,6 +13,13 @@
 > - Follow-ups: …
 > ```
 
+## 2026-11-02 — Uploaded images: square, grayscale, translucent (CGG-028)
+**Agent:** Claude Code (Opus 5.5) · **Branch:** `special/chatgpt-glass`
+
+- **Done:** CSS for `[aria-label="User attachment"]` and composer images: radius 0, `grayscale(1)`, opacity 0.7.
+- **Verified:** over CDP on a chat with two photo uploads, the computed styles matched and no ancestor kept rounding; screenshot confirmed. 368 tests.
+- **Incident:** the agent's exit helper still used the pre-CGG-027 caption positions. It clicked Minimize, and a follow-up click landed on whatever window was underneath. The helper now uses the new positions, checked against a screenshot before clicking Exit.
+
 ## 2026-11-02 — Easier resizing (CGG-027)
 **Agent:** Claude Code (Opus 5.5) · **Branch:** `special/chatgpt-glass`
 
