@@ -13,6 +13,29 @@
 > - Follow-ups: …
 > ```
 
+## 2026-11-02 — M1 platform & shell backbone
+**Agent:** Claude Code (Opus 5.5) plus 3 forked subagents in worktrees · **Branch:** `feat/m1-platform-shell` (not pushed)
+
+- **Done:**
+  - Fixed the bootstrap CI: an XML comment containing `--`, and the switch to the Microsoft.Testing.Platform runner.
+  - Installed a local .NET 10 SDK.
+  - Built the foundation: logging, settings service, launch modes, crash handler, single instance, tray skeleton.
+  - Moved the project to `Documents\GitHub\Overpane`, because the old path exceeded MAX_PATH.
+  - Forks:
+    - **A:** journal + `WindowMutator` + replayer + watchdog + `--restore-all`;
+    - **B:** inspector + eligibility + `WindowTracker`;
+    - **C:** hotkeys + Settings window.
+  - Reviewed, merged and integrated all three into AppHost, then ran the real app end to end.
+- **Decisions:**
+  - Watchdog logic lives in `Platform/Recovery`, so it is testable.
+  - The automated crash simulation replaces the kill-test script.
+  - Duplicate hotkeys are warned on both rows; the first one in catalog order keeps the chord.
+  - Settings use the Fluent `ThemeMode` per window (WPF0001 suppressed).
+- **IDs touched:** SHELL-001/002/003/030/031/032/040/041/050/070/072/073/074/080/081/082/083/084/085, NFR-010.
+- **Verified:** 230 tests. Real-app run: watchdog crash recovery, tracker, settings, hotkeys.
+- **Not verified:** tray Exit live, cloak, elevated, mixed DPI.
+- **Follow-ups:** see STATUS "Next". `architecture.md` still needs the M1 layout.
+
 ## 2026-11-02 — Project bootstrap (M0)
 **Agent:** Claude Code (Opus 5.5) · **Branch:** `main` (initial commit)
 

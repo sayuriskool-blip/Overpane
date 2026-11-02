@@ -5,6 +5,8 @@ using Microsoft.Extensions.Logging;
 using Overpane.App.Diagnostics;
 using Overpane.App.Recovery;
 using Overpane.App.Shell;
+using Overpane.App.Shell.Hotkeys;
+using Overpane.App.Shell.Settings;
 using Overpane.Core.Diagnostics;
 using Overpane.Core.Settings;
 using Overpane.Core.Startup;
@@ -25,6 +27,8 @@ internal sealed class AppHost : IDisposable
     private readonly CrashHandler _crashHandler;
     private readonly RecoveryCoordinator _recovery;
     private readonly WindowTracker _tracker;
+    private readonly HotkeyService _hotkeys;
+    private readonly SettingsWindowHost _settingsWindow;
     private readonly TrayController _tray;
     private bool _exitRequested;
 
@@ -48,6 +52,8 @@ internal sealed class AppHost : IDisposable
         Settings = SettingsService.Load(new SettingsStore(paths.SettingsFile), LoggerFactory.CreateLogger<SettingsService>());
         _recovery = new RecoveryCoordinator(paths, LoggerFactory);
         _tracker = new WindowTracker(LoggerFactory.CreateLogger<WindowTracker>());
+        _hotkeys = new HotkeyService(Settings, LoggerFactory.CreateLogger<HotkeyService>());
+        _settingsWindow = new SettingsWindowHost(Settings, _hotkeys, paths);
         _tray = new TrayController(this);
     }
 
@@ -62,6 +68,9 @@ internal sealed class AppHost : IDisposable
 
     /// <summary>System-wide window events, raised on the UI thread (SHELL-003).</summary>
     public WindowTracker Tracker => _tracker;
+
+    /// <summary>Global hotkeys from settings; features subscribe to <see cref="HotkeyService.HotkeyPressed"/> (SHELL-030).</summary>
+    public HotkeyService Hotkeys => _hotkeys;
 
     public static string Version =>
         typeof(AppHost).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0";
@@ -82,6 +91,9 @@ internal sealed class AppHost : IDisposable
         // The tracker delivers WinEvents through this (UI) thread's message loop (SHELL-003).
         _tracker.WindowEvent += OnWindowEvent;
         _tracker.Start();
+
+        // Features route their own actions from M2 on; until then presses are only logged by the service.
+        _hotkeys.Start();
 
         _tray.Show();
 
@@ -104,6 +116,7 @@ internal sealed class AppHost : IDisposable
     public void ShowSettings()
     {
         _logger.LogInformation("Settings window requested");
+        _settingsWindow.Show();
     }
 
     /// <summary>Evaluates SHELL-001/002/050 eligibility with the live settings.</summary>
@@ -160,6 +173,8 @@ internal sealed class AppHost : IDisposable
     public void Dispose()
     {
         ExitRequested("dispose");
+        _settingsWindow.Close();
+        _hotkeys.Dispose();
         _tracker.WindowEvent -= OnWindowEvent;
         _tracker.Dispose();
         _tray.Dispose();

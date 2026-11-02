@@ -3,26 +3,27 @@
 > **Overwrite this file at the end of every session.** It must always describe *now*. History goes in WORKLOG.md.
 
 - **Last updated:** 2026-11-02
-- **Milestone:** M0 Foundation is complete. **Next: M1 Platform & shell backbone.**
-- **CI:** see the badge in README. The first run validates the skeleton build.
+- **Milestone:** M1 Platform & shell backbone is **code complete** on branch `feat/m1-platform-shell`. It is **not pushed** and has no PR yet.
+- **Local toolchain:** .NET SDK 10.0.403 in `%LOCALAPPDATA%\Microsoft\dotnet`. Set `DOTNET_ROOT` and `PATH` to it before building.
 
 ## Now
-- The repo is bootstrapped:
-  - research, specs (SHELL/AOT/PIP/CROP/GLASS/NFR), architecture, ADRs 0001–0006, spike plan, agent files;
-  - a solution skeleton (Core/Platform/App/Core.Tests) with reference defaults encoded in `Overpane.Core/Settings` and tested.
-- The app currently starts to a tray icon with **Exit** only. No features are implemented yet.
+- **Tests:** 230 (229 pass; 1 foreground test skips under the Windows foreground lock). The Release build has zero warnings.
+- **Working:** settings service (live apply), rolling logs, crash handler, launch modes, single instance, window journal + `WindowMutator` + startup replay + watchdog + `--restore-all`, window tracker + eligibility, hotkey service, Settings window (General / Hotkeys / About), tray menu skeleton.
+- **Verified in the real app (portable mode):**
+  - startup and logging;
+  - the watchdog spawns, and after a forced kill it detects the crash and replays the journal;
+  - foreground events are logged with eligibility;
+  - the second launch opens Settings;
+  - hotkey conflicts are reported.
 
 ## Next (in order)
-1. **Local toolchain:** install the .NET 10 SDK on the dev machine (`winget install Microsoft.DotNet.SDK.10`). Run `dotnet build` and `dotnet test` locally.
-2. M1: logging + global exception handler (NFR-010, SHELL-083).
-3. M1: `WindowTracker` (SHELL-003) and eligibility (SHELL-001/002).
-4. M1: `WindowMutator` + journal + watchdog + `--restore-all` (SHELL-080…082). This must land **before** any feature mutates foreign windows.
-5. M1: `HotkeyService`, tray menu, `SettingsService` live-apply.
-6. Start SPIKE-07 (border z-order) in parallel, because it unblocks M2.
+1. **Manual check (user):** right-click the tray icon (it may be in the overflow) → menu items present → **Exit**. Then confirm `data\logs\watchdog.log` says "exited cleanly".
+2. Push `feat/m1-platform-shell`, open a PR, and get CI green (the CI test step now uses `dotnet test --solution`).
+3. Update `docs/architecture.md`: the solution layout now has Core/{Journal,Windows,Startup,Diagnostics}, Platform/{Windows,Hotkeys,Recovery}, App/{Recovery,Shell/Hotkeys,Shell/Settings}, and tests/Overpane.Platform.Tests.
+4. M2: SPIKE-07 (border z-order), then AOT-001…021 and the arrow/toolbar (SHELL-010…024).
 
 ## Blockers / open questions for the user
-- None blocking. The reference ambiguities resolved as "our decision" are listed at the end of `docs/research/reference-behavior.md`; the user may override any of them.
+- WindowTop and the NVIDIA Overlay hold Alt+Z and Alt+1 on this PC, so those defaults show "in use by another app". Quit WindowTop before manual testing.
 
 ## Verification state
-- Manual acceptance tests: none run yet (no features).
-- Local build: not yet run on the dev machine (no .NET SDK installed when the repo was bootstrapped). CI is the source of truth for now.
+- Not verified: tray Exit (clean-shutdown marker) live, cloak events, elevated windows, mixed DPI, the light theme of the Settings window.

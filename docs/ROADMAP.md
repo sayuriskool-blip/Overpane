@@ -16,18 +16,18 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `(P1)`/`(P2)` priority 
 - [x] Solution skeleton: Core / Platform / App / Core.Tests, CPM, analyzers, CI on `windows-latest`
 - [x] Settings model with reference defaults, plus unit tests
 
-## M1 — Platform & shell backbone
-- [ ] Logging (rolling file) + global exception handler + error dialog (NFR-010, SHELL-083)
-- [ ] Single instance + "open settings" signal (SHELL-085)
-- [ ] `WindowTracker` with WinEvent hooks + coalescing (SHELL-003)
-- [ ] Eligibility rules (SHELL-001, SHELL-002) + unit tests for the pure parts
-- [ ] `WindowMutator` + journal + startup replay (SHELL-080, SHELL-082)
-- [ ] Watchdog process (SHELL-081) + kill-test script
-- [ ] `Overpane.exe --restore-all` CLI: replay the journal manually (developer safety net, AGENTS.md §8)
-- [ ] `HotkeyService` (SHELL-030, SHELL-031) + chord capture control (SHELL-032)
-- [ ] Tray icon + menu (SHELL-040), Exit restores everything (SHELL-041), session end (SHELL-084)
-- [ ] `SettingsService`: load/save/atomic/live-apply/migrations (SHELL-072…074)
-- [ ] Settings window shell with navigation + General page (SHELL-070) (P1 pages filled per feature)
+## M1 — Platform & shell backbone (code complete; tray Exit needs a manual check)
+- [x] Logging (rolling file) + global exception handler + error dialog (NFR-010, SHELL-083)
+- [x] Single instance + "open settings" signal (SHELL-085)
+- [x] `WindowTracker` with WinEvent hooks + coalescing (SHELL-003)
+- [x] Eligibility rules (SHELL-001, SHELL-002) + unit tests for the pure parts
+- [x] `WindowMutator` + journal + startup replay (SHELL-080, SHELL-082)
+- [x] Watchdog process (SHELL-081) + automated crash-simulation test (replaces the kill-test script)
+- [x] `Overpane.exe --restore-all` CLI: replay the journal manually (developer safety net, AGENTS.md §8)
+- [x] `HotkeyService` (SHELL-030, SHELL-031) + chord capture control (SHELL-032)
+- [~] Tray icon + menu (SHELL-040), Exit restores everything (SHELL-041), session end (SHELL-084)
+- [x] `SettingsService`: load/save/atomic/live-apply/migrations (SHELL-072…074)
+- [x] Settings window shell with navigation + General page (SHELL-070) (P1 pages filled per feature)
 
 ## M2 — Always on Top + arrow/toolbar
 - [ ] SPIKE-07: border z-order strategy → `KNOWLEDGE.md`
