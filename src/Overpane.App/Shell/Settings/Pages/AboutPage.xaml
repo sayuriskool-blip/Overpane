@@ -1,0 +1,56 @@
+<UserControl x:Class="Overpane.App.Shell.Settings.Pages.AboutPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:ClassModifier="internal">
+  <UserControl.Resources>
+    <ResourceDictionary Source="SettingsPageStyles.xaml" />
+  </UserControl.Resources>
+
+  <StackPanel>
+    <Border Style="{StaticResource Card}">
+      <StackPanel>
+        <TextBlock FontSize="16" FontWeight="SemiBold" Text="Overpane" />
+        <TextBlock x:Name="VersionText" Margin="0,2,0,0" Style="{StaticResource SecondaryText}" />
+        <TextBlock Margin="0,8,0,0"
+                   Style="{StaticResource SecondaryText}"
+                   Text="Always on Top, Picture in Picture &amp; Crop, and Glass Mode for any window." />
+      </StackPanel>
+    </Border>
+
+    <TextBlock Style="{StaticResource SectionHeader}" Text="Files" />
+    <Border Style="{StaticResource Card}">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="Logs" />
+          <TextBlock x:Name="LogsPathText" Style="{StaticResource SecondaryText}" />
+        </StackPanel>
+        <Button Grid.Column="1"
+                Margin="12,0,0,0"
+                Padding="12,5"
+                Click="OnOpenLogsClick"
+                Content="Open logs folder" />
+      </Grid>
+    </Border>
+    <Border Style="{StaticResource Card}">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="Settings" />
+          <TextBlock x:Name="SettingsPathText" Style="{StaticResource SecondaryText}" />
+        </StackPanel>
+        <Button Grid.Column="1"
+                Margin="12,0,0,0"
+                Padding="12,5"
+                Click="OnOpenSettingsFolderClick"
+                Content="Open settings folder" />
+      </Grid>
+    </Border>
+  </StackPanel>
+</UserControl>
