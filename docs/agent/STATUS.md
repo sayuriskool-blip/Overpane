@@ -22,6 +22,11 @@
 3. M2: highlight border overlay AOT-010…016, then disable-when-maximized AOT-020/021 and the topmost watchdog AOT-030.
 4. M2: arrow + toolbar SHELL-010/011/020…024, then the Toolbar and Always on Top settings pages.
 
+## Paused / parked
+- **M2 is paused** at the owner's request (2026-11-02). Resume from `main` when asked.
+- **`special/chatgpt-glass`** is the separate RRStudio build (ChatGPT in a see-through WebView2 window), released as v1.0.0 in the private `RRStudio` repo. Never merge it into `main`.
+- **Future idea:** Workspaces (`docs/spec/05-workspaces.md`). It has open questions for the owner and isn't scheduled.
+
 ## Blockers / open questions for the user
 - WindowTop and the NVIDIA Overlay hold Alt+Z and Alt+1 on this PC, so those defaults show "in use by another app". Quit WindowTop before manual testing.
 
