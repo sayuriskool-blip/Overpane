@@ -6,7 +6,7 @@ The shell is everything shared by the three features. Ref: research §1.
 
 | ID | Pri | Requirement |
 |---|---|---|
-| SHELL-001 | P0 | A window is **eligible** for features and the arrow only if it is all of: top-level, visible, not cloaked, not a tool window (`WS_EX_TOOLWINDOW`), has a caption or is a standard app frame, not owned by Overpane, not the shell (desktop, taskbar, Start, notification area), and not excluded by SHELL-050. |
+| SHELL-001 | P0 | A window is **eligible** for features and the arrow only if all of these hold:<br>• top-level (root, not `WS_CHILD`);<br>• visible and not cloaked;<br>• non-zero size unless minimized;<br>• not owned by Overpane;<br>• not a shell surface (class list in `EligibilityRules.ShellWindowClasses`);<br>• not a tool window (`WS_EX_TOOLWINDOW`) and not non-activating (`WS_EX_NOACTIVATE`), unless it has `WS_EX_APPWINDOW`;<br>• not owned by a **visible** window, unless it has `WS_EX_APPWINDOW` (windows owned by a hidden "application" window, the VB6/Delphi pattern, stay eligible);<br>• has a standard app frame: `WS_CAPTION`, a sizing border, a system menu, min/max boxes, `WS_EX_APPWINDOW`, or `ApplicationFrameWindow`. This keeps frameless Chromium/Electron apps eligible;<br>• not excluded by SHELL-050. |
 | SHELL-002 | P0 | UWP/WinUI apps hosted in `ApplicationFrameWindow` are eligible. Features act on the frame window. |
 | SHELL-003 | P0 | Window tracking is event-driven via `SetWinEventHook`: foreground, location change, minimize start/end, show/hide, destroy, cloak/uncloak, name change. Only cheap work runs on the hook thread. Everything else is marshalled to the owning feature. |
 
@@ -56,7 +56,7 @@ The shell is everything shared by the three features. Ref: research §1.
 
 | ID | Pri | Requirement |
 |---|---|---|
-| SHELL-050 | P1 | Setting **Mode**: *Process all except listed* (default) or *Process only listed*. The list holds executable names or paths with an optional window-class filter. Excluded windows get no arrow, and hotkeys do nothing on them. "Process only listed" with an empty list processes nothing, without crashing (ref #275). |
+| SHELL-050 | P1 | Setting **Mode**: *Process all except listed* (default) or *Process only listed*. Each list entry is an executable name (with or without `.exe`, case-insensitive) or a full path (case-insensitive), optionally followed by `|WindowClass` (case-sensitive, as in Win32). Excluded windows get no arrow, and hotkeys do nothing on them. "Process only listed" with an empty list processes nothing, without crashing (ref #275). |
 | SHELL-051 | P1 | Settings UI to add a program by picking a running window, or by browsing to an exe. |
 | SHELL-055 | P1 | **Game mode detection** (default on). While a fullscreen exclusive or borderless-fullscreen app is foreground (`SHQueryUserNotificationState` or a monitor-covering check), suppress the arrow, toolbar, notifications and dialogs. |
 

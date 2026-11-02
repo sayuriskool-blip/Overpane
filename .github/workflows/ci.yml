@@ -42,7 +42,7 @@ jobs:
         run: dotnet build Overpane.slnx --no-restore --configuration ${{ matrix.configuration }}
 
       - name: Test
-        run: dotnet test Overpane.slnx --no-build --configuration ${{ matrix.configuration }} --logger "trx;LogFileName=results.trx" --results-directory TestResults
+        run: dotnet test --solution Overpane.slnx --no-build --configuration ${{ matrix.configuration }} --report-xunit-trx --results-directory TestResults
 
       - name: Upload test results
         if: always()

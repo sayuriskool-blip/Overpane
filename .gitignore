@@ -35,6 +35,8 @@ Desktop.ini
 
 # Local Claude Code overrides (personal; not shared)
 .claude/settings.local.json
+# Subagent worktrees created by Claude Code
+.claude/worktrees/
 
 # Spike code lives on spike branches only (see AGENTS.md §8)
 spikes/

@@ -8,6 +8,8 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- Writes CsWin32 output to obj/generated so signatures can be inspected (see KNOWLEDGE.md). -->
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
   </PropertyGroup>
 
   <ItemGroup>
@@ -16,6 +18,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Overpane.Core\Overpane.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Integration tests read real window state through the internal native helpers. -->
+    <InternalsVisibleTo Include="Overpane.Platform.Tests" />
   </ItemGroup>
 
 </Project>

@@ -169,19 +169,43 @@ public sealed class HotkeySettings
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? AdditionalData { get; set; }
 
-    /// <summary>All bindings with stable identifiers, for registration and conflict detection.</summary>
-    public IEnumerable<(string Action, KeyChord Chord)> All()
+    /// <summary>All bindings in <see cref="HotkeyCatalog"/> order, for registration and conflict detection.</summary>
+    public IEnumerable<(HotkeyAction Action, KeyChord Chord)> All() =>
+        HotkeyCatalog.All.Select(info => (info.Action, Get(info.Action)));
+
+    /// <summary>The chord bound to <paramref name="action"/> (<see cref="KeyChord.None"/> when unbound).</summary>
+    public KeyChord Get(HotkeyAction action) => action switch
     {
-        yield return (nameof(ToggleAlwaysOnTop), ToggleAlwaysOnTop);
-        yield return (nameof(DisableAlwaysOnTopForAll), DisableAlwaysOnTopForAll);
-        yield return (nameof(TogglePip), TogglePip);
-        yield return (nameof(ToggleInteract), ToggleInteract);
-        yield return (nameof(CropFromWindow), CropFromWindow);
-        yield return (nameof(ChooseCropRegion), ChooseCropRegion);
-        yield return (nameof(MinimizeAllPips), MinimizeAllPips);
-        yield return (nameof(MinimizeActivePip), MinimizeActivePip);
-        yield return (nameof(ToggleGlass), ToggleGlass);
-        yield return (nameof(TemporarilyDisableToolbar), TemporarilyDisableToolbar);
+        HotkeyAction.ToggleAlwaysOnTop => ToggleAlwaysOnTop,
+        HotkeyAction.DisableAlwaysOnTopForAll => DisableAlwaysOnTopForAll,
+        HotkeyAction.TogglePip => TogglePip,
+        HotkeyAction.ToggleInteract => ToggleInteract,
+        HotkeyAction.CropFromWindow => CropFromWindow,
+        HotkeyAction.ChooseCropRegion => ChooseCropRegion,
+        HotkeyAction.MinimizeAllPips => MinimizeAllPips,
+        HotkeyAction.MinimizeActivePip => MinimizeActivePip,
+        HotkeyAction.ToggleGlass => ToggleGlass,
+        HotkeyAction.TemporarilyDisableToolbar => TemporarilyDisableToolbar,
+        _ => throw new ArgumentOutOfRangeException(nameof(action), action, "Unknown hotkey action."),
+    };
+
+    /// <summary>Binds <paramref name="chord"/> to <paramref name="action"/> (<see cref="KeyChord.None"/> unbinds).</summary>
+    public void Set(HotkeyAction action, KeyChord chord)
+    {
+        switch (action)
+        {
+            case HotkeyAction.ToggleAlwaysOnTop: ToggleAlwaysOnTop = chord; break;
+            case HotkeyAction.DisableAlwaysOnTopForAll: DisableAlwaysOnTopForAll = chord; break;
+            case HotkeyAction.TogglePip: TogglePip = chord; break;
+            case HotkeyAction.ToggleInteract: ToggleInteract = chord; break;
+            case HotkeyAction.CropFromWindow: CropFromWindow = chord; break;
+            case HotkeyAction.ChooseCropRegion: ChooseCropRegion = chord; break;
+            case HotkeyAction.MinimizeAllPips: MinimizeAllPips = chord; break;
+            case HotkeyAction.MinimizeActivePip: MinimizeActivePip = chord; break;
+            case HotkeyAction.ToggleGlass: ToggleGlass = chord; break;
+            case HotkeyAction.TemporarilyDisableToolbar: TemporarilyDisableToolbar = chord; break;
+            default: throw new ArgumentOutOfRangeException(nameof(action), action, "Unknown hotkey action.");
+        }
     }
 }
 

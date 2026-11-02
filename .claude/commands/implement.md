@@ -16,7 +16,7 @@ Implement these requirements: **$ARGUMENTS**
    - put settings defaults in `Overpane.Core/Settings` with an ID comment;
    - work in physical pixels.
 4. **Verify.**
-   - Run `dotnet build -c Release` (warnings are errors) and `dotnet test`.
+   - Run `dotnet build Overpane.slnx -c Release` (warnings are errors) and `dotnet test --solution Overpane.slnx`.
    - Run the relevant manual acceptance steps from the spec if you can drive Windows. Otherwise list them as *not verified*.
 5. **Update docs in the same change:**
    - ROADMAP checkbox;

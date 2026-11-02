@@ -25,26 +25,35 @@ Overpane.slnx
 src/
   Overpane.Core/        net10.0. Pure logic, no Windows APIs. Fully unit-tested.
     Geometry/           Rect/Point/Size math, PiP fit/letterbox, point mapping, crop normalization
-    Hotkeys/            KeyChord model, parse/format ("Alt + Z")
-    Settings/           Settings model + defaults (single source of truth) + JSON store
-    Journal/            Window-state journal model + persistence (SHELL-080)
-    Glass/              CPU reference of the classification/compose math (GLASS-023)
-  Overpane.Platform/    net10.0-windows. Win32/DWM/UIA/WGC interop and window primitives.
-    NativeMethods.txt   CsWin32 API list
-    Windows/            WindowTracker (WinEvent hooks), WindowInfo, eligibility, z-order, DPI
-    Hotkeys/            RegisterHotKey message window
-    Overlays/           Layered-window primitives (border frame, click-through overlay)
-    Dwm/                Thumbnail wrapper, iconic thumbnails (taskbar previews)
-    Elevation/          Integrity checks, helper launch, pipe protocol
-  Overpane.Rendering/   (added in M4) WGC capture, D3D11 device mgmt, HLSL compute passes, presenter
-  Overpane.App/         WPF WinExe. Composition root, tray, settings UI, arrow/toolbar, PiP views,
-                        feature controllers. Also hosts --watchdog and --elevated-helper modes.
-    Features/AlwaysOnTop/
-    Features/Pip/
-    Features/Glass/
-    Shell/              Tray, arrow, toolbar, settings window, notifications
+    Hotkeys/            KeyChord, VirtualKeys, HotkeyAction catalog, HotkeyValidator (conflicts)
+    Settings/           Settings model + defaults (single source of truth), SettingsStore (atomic JSON),
+                        SettingsService (live updates), SettingsMigrator
+    Startup/            LaunchOptions (normal / --watchdog / --restore-all / --elevated-helper), AppPaths
+    Diagnostics/        RollingFileLoggerProvider
+    Journal/            JournalEntry, WindowJournal (write-ahead, atomic), JournalRules (revert order)
+    Windows/            WindowIdentity, WindowSnapshot, EligibilityRules, ExclusionList,
+                        WinEvent normalization, LocationChangeCoalescer
+    Glass/              (M4) CPU reference of the classification/compose math (GLASS-023)
+  Overpane.Platform/    net10.0-windows. Win32/DWM/UIA/WGC interop and window primitives. No WPF.
+    NativeMethods.txt   CsWin32 API list (generated sources: obj/<cfg>/<tfm>/generated)
+    Windows/            WindowIdentityQuery, WindowInspector, WindowTracker, IWindowMutator/WindowMutator,
+                        NativeWindowState, JournalReverter, JournalReplayer
+    Recovery/           Watchdog (wait for main process, replay journal on abnormal exit)
+    Hotkeys/            HotkeyNative (RegisterHotKey wrapper, MOD_NOREPEAT, 1409 mapping)
+    Overlays/           (M2) Layered-window primitives (border frame, click-through overlay)
+    Dwm/                (M3) Thumbnail wrapper, iconic thumbnails (taskbar previews)
+    Elevation/          (M5) Integrity checks, helper launch, pipe protocol
+  Overpane.Rendering/   (M4) WGC capture, D3D11 device mgmt, HLSL compute passes, presenter
+  Overpane.App/         WPF WinExe. Program (launch-mode dispatch), App, AppHost (composition root).
+    Diagnostics/        CrashHandler, ErrorDialog
+    Recovery/           RecoveryCoordinator, WatchdogMode, RestoreAllMode
+    Shell/              TrayController, SingleInstance
+    Shell/Hotkeys/      HotkeyService (message-only window, live re-registration, suspend/resume)
+    Shell/Settings/     SettingsWindow(+Host), HotkeyCaptureBox, Pages/ (General, Hotkeys, About, placeholders)
+    Features/           (M2+) AlwaysOnTop/, Pip/, Glass/
 tests/
-  Overpane.Core.Tests/
+  Overpane.Core.Tests/      Pure-logic unit tests
+  Overpane.Platform.Tests/  Real-window integration tests (TestWindow helper; never touch other apps' windows)
 spikes/                 (branch-only) throwaway experiments for docs/research/spikes.md
 ```
 

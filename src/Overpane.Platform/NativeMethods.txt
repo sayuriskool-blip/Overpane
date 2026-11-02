@@ -11,6 +11,10 @@ GetWindowRect
 GetWindowThreadProcessId
 SetWindowPos
 
+// --- Processes (WindowIdentity: journal replay must not touch recycled HWNDs, ADR-0005)
+OpenProcess
+GetProcessTimes
+
 // --- DWM (AOT-010, AOT-012, PIP-002)
 DwmGetWindowAttribute
 DwmSetWindowAttribute
@@ -29,3 +33,31 @@ UnregisterHotKey
 SetLayeredWindowAttributes
 UpdateLayeredWindow
 SetWindowDisplayAffinity
+
+// --- Window inspection & tracking (SHELL-001, SHELL-002, SHELL-003)
+// GetWindowLong(Ptr): CsWin32 cannot generate the *Ptr variants for AnyCPU; styles are 32-bit (KNOWLEDGE.md).
+GetClassName
+GetWindowText
+GetWindowTextLength
+GetWindowLong
+GetWindow
+GetAncestor
+GetDpiForWindow
+QueryFullProcessImageName
+SetTimer
+KillTimer
+GetDesktopWindow
+DWMWINDOWATTRIBUTE
+
+// --- Window mutation & journal replay (SHELL-080, ADR-0005)
+SetWindowLong
+GetLayeredWindowAttributes
+GetWindowPlacement
+SetWindowPlacement
+IsHungAppWindow
+RedrawWindow
+HWND_TOPMOST
+HWND_NOTOPMOST
+WINDOW_EX_STYLE
+ITaskbarList
+TaskbarList

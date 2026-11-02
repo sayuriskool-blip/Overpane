@@ -30,7 +30,7 @@ Requirements:
 
 ```bash
 dotnet build
-dotnet test
+dotnet test --solution Overpane.slnx
 dotnet run --project src/Overpane.App
 ```
 
