@@ -1,4 +1,5 @@
 using System.IO;
+using Overpane.App.Recovery;
 using Overpane.Core.Startup;
 
 namespace Overpane.App;
@@ -26,10 +27,10 @@ internal static class Program
         switch (options.Mode)
         {
             case LaunchMode.Watchdog:
+                return WatchdogMode.Run(options, paths);
+
             case LaunchMode.RestoreAll:
-                // M1 (SHELL-081, AGENTS.md §8): implemented with the window journal.
-                BootstrapLog.Write(paths, $"Launch mode {options.Mode} is not implemented in this build.");
-                return ExitNotImplemented;
+                return RestoreAllMode.Run(paths);
 
             case LaunchMode.ElevatedHelper:
                 // M5 (SHELL-061, ADR-0006).
